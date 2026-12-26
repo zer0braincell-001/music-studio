@@ -38,7 +38,7 @@ Tab Piano dan Biola ada di halaman awal dan di studio (`setAlat` di `app.js`). T
 - `tangan.js`: IK tangan kiri (`leftAt`), lengan busur (`rightAt`). `lengan.json`: pose lengan kanan per senar dan bagian busur, dibuat oleh `node alat/biola-lengan.mjs` (bukan ditulis tangan). Pose dasar per posisi dan senar dihitung sekali (`homes`), lalu `leftAt` bergerak di antaranya; hasilnya tersimpan di `kiri.json`.
 - `model.js`: biola dan busur berukuran asli (meter). `sudut.js`: tiga kamera, masing-masing portrait dan landscape. `adegan.js`: adegan dan landasan not.
 
-Keputusan pengguna: tiga sudut (`atas`, `mata`, `samping`), semuanya ada landscape. Not meluncur di landasan lurus seperti piano, bukan melayang. Landasannya hanya empat senar (G tebal sampai E tipis), tanpa garis pembatas. Warna not menunjukkan senar.
+Keputusan pengguna: tiga sudut (`atas`, `mata`, `samping`), semuanya ada landscape. Not meluncur di landasan lurus seperti piano, bukan melayang. Landasannya hanya empat senar (G tebal sampai E tipis), tanpa garis pembatas. Warna not menunjukkan senar. Di landscape biolanya rebah mendatar dan landasan empat senar turun dari atas biola, di atas tangan kiri, bukan di ujungnya. Nada yang sedang ditekan diberi label dan garis warna ke titik jarinya, di semua gaya (`tagG` di `adegan.js`).
 
 Cara mengecek: `node --test uji/biola.test.js`; gambar dengan `python3 alat/biola.py public/biola/lagu/canon.musicxml hasil human_cine,samping,8`. Suara: `suara.js` dan `nada/`, dibuat oleh `alat/biola-nada.py` dari VSCO 2 (CC0). Lagu contoh di `lagu/` ditulis sendiri dari melodi domain publik.
 - `solo` di `rencana.js` memilih bagian biola; kalau tidak ada, diambil melodinya, jadi lagu piano juga bisa dimainkan biola.
@@ -47,5 +47,6 @@ Pelajaran:
 - "Kaku" bisa diukur. Versi pertama menempelkan tangan ke busur: pergelangan tidak pernah menekuk ke luar dan geser sampingnya 115 derajat. Pemain asli (22 violinis, HPPA 2024; 29(4)): sekitar 35 ke dalam, 34 ke luar, 21 ke samping, siku membuka dari pangkal ke ujung. Titik sentuh jari di busur tetap, tangan di sekitarnya bergerak; lengan berbalik arah lebih dulu, tangan menyusul.
 - Busur 75 cm bergerak mendatar tidak muat di layar 9:16. Sudut `samping` ada karena di situ busur bergerak naik turun. Sudut `atas` hanya memuat gesekan penuh di landscape.
 - Tidak ada badan pemain, jadi lengan memudar setelah siku (di cat air: sapuan kuas yang mengering). Kulit tangan aslinya berhenti di pergelangan; `adegan.js` memanjangkannya supaya pergelangan terlihat.
+- Gambar diam tidak menangkap galat antarbingkai. Setelah mengubah `adegan.js`, putar satu lagu penuh juga: `python3 alat/biola.py lagu hasil film human_water,atas,640,360,2`.
 
 Belum: mengganti jari biola dengan klik, pizzicato, rekaman biola (Transkun tidak bisa, perlu model lain), main live lewat mikrofon. Jangan mengubah perilaku piano; `npm test` menjaganya.
