@@ -11,6 +11,7 @@ Mengubah permainan piano jadi animasi dengan not berjatuhan dan tangan yang ikut
 - **Rekaman piano:** MP3, WAV, atau video dibaca jadi not, animasi, dan draf partitur. Suara rekaman aslinya tetap dipakai.
 - **Main live:** piano digital lewat kabel USB. Not naik dari tuts, lalu permainannya langsung jadi animasi.
 - **Partitur dan MIDI:** file `.mid`, `.musicxml`, atau `.mxl` jadi animasi.
+- **Duet empat tangan:** partitur atau MIDI untuk dua pemain tampil dengan empat tangan, masing-masing dengan warnanya sendiri. Dikenali otomatis, bisa diubah di Gaya, bagian Pemain.
 - **Library pribadi:** partitur dan MIDI tersimpan di akun, bisa dibuka dari perangkat mana pun setelah login Google. Tiap akun hanya melihat file miliknya.
 - **Simpan:** MP4 landscape atau portrait, MusicXML, dan MIDI.
 
@@ -64,6 +65,8 @@ Aplikasinya ada di `public/`, bagian servernya di `api/` dan `server/`.
 
 ## Batasan
 
+- Kalau semua not duet ada di satu jalur, pembagian pemainnya tebakan. Kalau tiap tangan atau tiap pemain punya jalur sendiri, hasilnya jauh lebih tepat.
+- Rekaman audio selalu dibaca sebagai satu orang, kecuali diubah sendiri.
 - Partitur dari rekaman atau main live adalah draf. Triplet belum terbaca, dan tempo bebas bisa meleset.
 - Main live lewat USB belum diuji dengan piano sungguhan.
 - Foto dan PDF partitur belum bisa dibaca.
@@ -71,4 +74,4 @@ Aplikasinya ada di `public/`, bagian servernya di `api/` dan `server/`.
 
 ## Lisensi
 
-Komponen pihak ketiga dan lagu punya lisensi masing-masing, lihat [`lisensi/`](lisensi/README.md). Saat mengunggah video, cantumkan kredit suara piano, dan penyunting partitur untuk Ballade No. 1.
+Komponen pihak ketiga dan lagu punya lisensi masing-masing, lihat [`lisensi/`](lisensi/README.md). Saat mengunggah video, cantumkan kredit suara piano, dan penyunting partitur untuk Ballade No. 1 dan kedua karya Diabelli.

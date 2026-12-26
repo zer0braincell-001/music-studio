@@ -22,5 +22,10 @@ Semua dari [Mutopia Project](https://www.mutopiaproject.org/).
 | Prelude in C BWV 846, Bach | Tobias Erbsland | CC0 |
 | Clair de lune, Debussy | Keith OHara | CC0 |
 | Ballade No. 1, Chopin | Javier Ruiz-Alma | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Melodische Übungsstücke Op. 149 No. 28, Diabelli | Alberto Simões | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Sonatina Op. 163 No. 1, Rondo, Diabelli | Alberto Simões | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Fantasia K. 594, Mozart | Felix Braun | CC0 |
+
+MIDI kedua karya Diabelli dirender ulang supaya tiap tangan punya jalur sendiri.
 
 Teks lisensi ada di folder ini. Font Schibsted Grotesk, Lora, dan Poppins dimuat dari Google Fonts.

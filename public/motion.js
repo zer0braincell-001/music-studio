@@ -1,5 +1,6 @@
 // MIDI -> fingering -> wrist path -> finger IK. No rendering code here.
 import * as THREE from 'three';
+import {who} from './score.js';
 export const KW=.0235, PRESS=.04;
 const W=[0,0,1,1,2,3,3,4,4,5,5,6], B=[0,1,0,1,0,0,1,0,1,0,1,0];
 export const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
@@ -15,13 +16,14 @@ const events=notes=>{const ev=[]; for(const n of notes){const l=ev[ev.length-1];
 export function finger(notes,mir,reach){ const ev=events(notes); const id=e=>e?e.map(n=>n.m).sort().join('.'):'-', key=i=>id(ev[i-1])+'|'+id(ev[i])+'|'+id(ev[i+1]);
   pass(ev,mir,null,reach); const by={}; ev.forEach((e,i)=>{(by[key(i)]??=[]).push(e.map(n=>n.m+':'+n.f).join(','))}); const hint=ev.map((e,i)=>{const L=by[key(i)]; if(L.length<2)return null; const c={}; L.forEach((f,j)=>c[f]=(c[f]||0)+1+j*1e-4); return Object.fromEntries(Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0].split(',').map(x=>x.split(':').map(Number)))});
   pass(ev,mir,hint,reach); return notes }
+const TIGHT=3; // the inner hands of two players turn their little fingers to each other, which keeps the palms apart
 const COMB=(()=>{const c=(k,s=1)=>k?[...Array(6-s).keys()].flatMap(i=>c(k-1,s+i+1).map(r=>[s+i,...r])):[[]]; return [0,1,2,3,4,5].map(k=>c(k))})();
 // habits of the hand that reach alone does not know: wide chords belong to thumb and little finger, neighbours do not split far
 const OPEN={12:8,13:10,14:12,15:17,23:4,24:6,25:8,34:3,35:6,45:4};
 function shape(f,p,nn){ const s=p[p.length-1]-p[0], a=f[0], z=f[f.length-1]; let c=0; if(s>=8&&a!==1)c+=8+(s-8)*5; if(s>=12&&z<5)c+=isBlack(nn[p.length-1].m)?2.5:7; if(s>=7&&a===1&&isBlack(nn[0].m))c-=2; for(let j=1;j<f.length;j++)c+=Math.max(0,p[j]-p[j-1]-OPEN[f[j-1]*10+f[j]])*4; return c }
 function pass(ev,mir,hint,reach){ const sorted=ev.map(e=>[...e].sort((a,b)=>mir?b.m-a.m:a.m-b.m)); let prev=null; const back=[];
   sorted.forEach((e,i)=>{const nn=e.slice(0,5),p=nn.map(n=>mir?-n.m:n.m); let st=COMB[p.length]; const fixed=st.filter(f=>f.every((x,j)=>!nn[j].fx||nn[j].fx===x)); if(fixed.length)st=fixed; const pe=i?ev[i-1]:null, gap=i?e[0].on-Math.max(...pe.map(n=>n.off)):9, rel=clamp(1-(gap-.12)/.7,.05,1), q=i?sorted[i-1].slice(0,5).map(n=>mir?-n.m:n.m):null, H=hint?.[i];
-    const cur=st.map(f=>{let c=0; for(let j=0;j<f.length;j++){const x=f[j],blk=isBlack(nn[j].m); c+=[0,0,0,.25,.35][x-1]+(blk&&x===1?2.5:0)+(blk&&x===5?1:0)+(H&&H[nn[j].m]&&H[nn[j].m]!==x?1.6:0); if(j&&!reach)c+=span(f[j-1],x,p[j]-p[j-1],0,true)*1.4} if(reach&&f.length>1){const r=reach.solve(f.map((x,j)=>({k:x-1,x:nn[j].x,b:nn[j].b,w:1}))); c+=Math.min(90,r.E*2.2)+shape(f,p,nn)}
+    const cur=st.map(f=>{let c=0; for(let j=0;j<f.length;j++){const x=f[j],blk=isBlack(nn[j].m); c+=[0,0,0,.25,.35][x-1]+(blk&&x===1?2.5:0)+(blk&&x===5?1:0)+(H&&H[nn[j].m]&&H[nn[j].m]!==x?1.6:0)+(nn[j].tg?nn[j].tg*(5-x)*TIGHT:0); if(j&&!reach)c+=span(f[j-1],x,p[j]-p[j-1],0,true)*1.4} if(reach&&f.length>1){const r=reach.solve(f.map((x,j)=>({k:x-1,x:nn[j].x,b:nn[j].b,w:1}))); c+=Math.min(90,r.E*2.2)+shape(f,p,nn)}
       let best=0,bk=0; if(prev){best=1e9; for(let k=0;k<prev.length;k++){const s=prev[k]; let z=0; if(f.length>1&&f.length===s.f.length&&f.every((x,j)=>x===s.f[j])){const t=s.c+(p[0]===q[0]&&f.every((_,j)=>p[j]===q[j])?0:rel*Math.abs(p[0]-q[0])*.25+(e[0].on-pe[0].on<.17?14:0)); if(t<best){best=t;bk=k} continue} for(let j=0;j<f.length;j++)for(let l=0;l<s.f.length;l++)z+=span(s.f[l],f[j],p[j]-q[l],gap); const t=s.c+rel*z/(f.length*s.f.length); if(t<best){best=t;bk=k}}} return{f,c:c+best,b:bk}}); back.push(cur); prev=cur});
   let k=prev.reduce((a,s,i)=>s.c<prev[a].c?i:a,0); for(let i=ev.length-1;i>=0;i--){const s=back[i][k]; sorted[i].forEach((n,j)=>n.f=j<s.f.length?s.f[j]:0); k=s.b} }
 
@@ -47,8 +49,11 @@ export class Reach{
 }
 
 // notes: {m,on,off,vel,hand,fx?} in song time. lead/total in seconds of the finished film.
+// Two players sit side by side: each has their own centre, whole octaves apart, and their own pair of hands.
+export function seats(notes){ if(!notes.some(n=>n.pl))return [['R',1,0],['L',-1,0]]; const at=p=>{const l=notes.filter(n=>n.pl===p); return l.length?l.reduce((a,n)=>a+keyX(n.m),0)/l.length/(7*KW):p===1?2:-1.5}; const a=at(1),b=at(2),half=Math.max(1.5,(a-b)/2),mid=(a+b)/2; let hi=Math.round(mid+half),lo=Math.round(mid-half); if(hi-lo<3)hi=lo+3; const O=7*KW; return [['R',1,hi*O],['L',-1,hi*O],['R2',1,lo*O],['L2',-1,lo*O]] }
+export const worldX=(p,i)=>p.c+p.s*p.X[i];
 export function plan(notes,lead,total,hand){ const N=Math.ceil(total*FPS)+1, out={}, k=(FPS/60)**4, reach=hand?(hand.reach??=new Reach(hand)):null;
-  for(const h of ['R','L']){ const s=h==='R'?1:-1, ns=notes.filter(n=>n.hand===h).map(n=>({m:n.m,vel:n.vel,fx:n.fx,src:n,on:n.on+lead,off:n.off+lead,x:s*keyX(n.m),b:isBlack(n.m)})).sort((a,b)=>a.on-b.on||a.m-b.m); if(!ns.length)continue; finger(ns,s<0,reach); ns.forEach(n=>n.src.f=n.f); const mx=ns.reduce((a,n)=>Math.max(a,n.off-n.on),0);
+  for(const [h,s,c] of seats(notes)){ const ns=notes.filter(n=>who(n)===h).map(n=>({m:n.m,vel:n.vel,fx:n.fx,src:n,on:n.on+lead,off:n.off+lead,x:s*(keyX(n.m)-c),b:isBlack(n.m)})).sort((a,b)=>a.on-b.on||a.m-b.m); if(!ns.length)continue; if(h==='L'||h==='R2')facing(ns,notes.filter(n=>who(n)===(h==='L'?'R2':'L')),lead); finger(ns,s<0,reach); ns.forEach(n=>n.src.f=n.f); const mx=ns.reduce((a,n)=>Math.max(a,n.off-n.on),0);
     // groups struck together, and when each finger really leaves its key
     const G=[]; ns.forEach(n=>{const g=G[G.length-1]; g&&n.on-g.t<.035?g.n.push(n):G.push({t:n.on,n:[n]})}); const lastBy={}; ns.forEach(n=>{n.rel=n.off; n.pv=null});
     G.forEach((g,i)=>{ const q=G[i+1], mid=a=>a.reduce((v,n)=>v+n.x,0)/a.length; for(const n of g.n){ const d=n.off-n.on; if(!n.src.ped){ if(q&&n.off>q.t-.12){const far=Math.abs(mid(q.n)-n.x); if(far>.06)n.rel=Math.min(n.rel,Math.max(n.on+.5*(q.t-g.t),q.t-.05-1.1*far))} continue } // long notes: the key is let go, the pedal keeps the sound
@@ -67,10 +72,18 @@ export function plan(notes,lead,total,hand){ const N=Math.ceil(total*FPS)+1, out
     let X,Z,A; for(let it=0;it<7;it++){ X=smooth(cx,wx,22*k); Z=smooth(cz,wz,40*k); A=smooth(ca,wa,60*k); let late=0; for(const g of G){ if(!g.p)continue; const i0=Math.max(0,Math.floor((g.t-.004)*FPS)), i=Math.min(N-1,i0); const ex=Math.abs(X[i]-g.p.x)/.005, ez=Math.abs(Z[i]-g.p.z)/.008, ea=Math.abs(A[i]-g.p.yaw)/.09; if(Math.max(ex,ez,ea)<1)continue; late++; for(let q=Math.max(0,i-1);q<=Math.min(N-1,i+3);q++){cx[q]=g.p.x;cz[q]=g.p.z;ca[q]=g.p.yaw; if(ex>1)wx[q]=Math.max(wx[q],1)*Math.min(6,1+ex); if(ez>1)wz[q]=Math.max(wz[q],1)*Math.min(6,1+ez); if(ea>1)wa[q]=Math.max(wa[q],1)*Math.min(6,1+ea)} } if(!late)break }
     // a key goes up when its finger really leaves, never later
     for(const g of G)if(g.p)for(const n of g.n)if(n.f){const tol=g.n.length===1?.016:g.n.length===2?.010:.007; for(let i=Math.ceil((n.on+.03)*FPS);i<Math.min(N,n.rel*FPS);i++)if(Math.hypot(X[i]-g.p.x,(A[i]-g.p.yaw)*.10)>tol){n.rel=Math.max(n.on+.05,i/FPS);break} n.src.rel=n.rel-lead}
-    out[h]={ns,s,mx,G,X,Z,A,Y:smooth(cy,wy,70*k)} }
-  // hands that share a place: right hand goes over and further in, left hand under and further out
-  if(out.R&&out.L){const R=out.R,L=out.L,a=new Float64Array(N); for(let i=0;i<N;i++)a[i]=1-ss(.055,.115,R.X[i]+L.X[i]); for(let q=0;q<2;q++){for(let i=1;i<N;i++)a[i]=Math.max(a[i],a[i-1]-1/(FPS*.35)); for(let i=N-2;i>=0;i--)a[i]=Math.max(a[i],a[i+1]-1/(FPS*.35))} for(let i=0;i<N;i++){R.Y[i]+=.020*a[i]; L.Y[i]-=.003*a[i]}}
+    out[h]={ns,s,c,near:notes[0]?.pl&&(h==='L'||h==='R2'),mx,G,X,Z,A,busy:acc,Y:smooth(cy,wy,70*k)} }
+  if(out.R2||out.L2)yield_(out,N);
+  // hands that share a place: the higher one goes over and further in, the lower one under and further out
+  for(const [h,l,up,dz] of [['R','L',.020,0],['R2','L2',.020,0],['L','R2',.030,.014]]){ const R=out[h],L=out[l]; if(!R||!L)continue; const a=new Float64Array(N); for(let i=0;i<N;i++)a[i]=1-ss(.055,dz?.100:.115,worldX(R,i)-worldX(L,i)); for(let q=0;q<2;q++){for(let i=1;i<N;i++)a[i]=Math.max(a[i],a[i-1]-1/(FPS*.35)); for(let i=N-2;i>=0;i--)a[i]=Math.max(a[i],a[i+1]-1/(FPS*.35))} for(let i=0;i<N;i++){R.Y[i]+=up*a[i]; L.Y[i]-=.003*a[i]; if(dz){R.Z[i]-=dz*a[i];L.Z[i]+=dz*a[i]}}}
   return out }
+function facing(ns,other,lead){ if(!other.length||!other[0].pl)return; let j=0; for(const n of ns){ while(j<other.length&&other[j].on+lead<n.on-.45)j++; let g=9; for(let k=j;k<other.length&&other[k].on+lead<=n.on+.45;k++)g=Math.min(g,Math.abs(keyX(other[k].m)-keyX(n.m))); n.tg=clamp((.13-g)/.09,0,1) } }
+// Two players share one keyboard: a hand with nothing to play makes room for the one that does.
+function yield_(out,N){ const ROOM=.098, order=['L2','R2','L','R'].filter(h=>out[h]), ramp=(a,sec)=>{const k=1/(FPS*sec); for(let i=1;i<N;i++)a[i]=Math.max(a[i],a[i-1]-k); for(let i=N-2;i>=0;i--)a[i]=Math.max(a[i],a[i+1]-k); return a};
+  const busy=Object.fromEntries(order.map(h=>[h,ramp(Float64Array.from(out[h].busy,v=>v?1:0),.30)])); // 1 while it plays, easing off over a moment before and after
+  for(let round=0;round<3;round++)for(let q=1;q<order.length;q++){ const l=order[q-1],h=order[q],L=out[l],R=out[h], sl=new Float64Array(N),sh=new Float64Array(N); for(let i=0;i<N;i++){const lack=Math.max(0,ROOM-(worldX(R,i)-worldX(L,i))); if(!lack)continue; const fl=1-busy[l][i],fh=1-busy[h][i],t=fl+fh; if(t<=0)continue; const k=lack*Math.min(1,t)/t; sl[i]=k*fl; sh[i]=k*fh}
+    for(const [o,v,d] of [[L,sl,-1],[R,sh,1]]){ const w=glide(v,N); for(let i=0;i<N;i++)o.X[i]+=o.s*d*w[i]; for(let i=0;i<N;i++)o.Z[i]+=.25*w[i] } } }
+const glide=(v,N)=>{let a=v; const r=Math.round(FPS*.07); for(let p=0;p<2;p++){const o=new Float64Array(N); let s=0; for(let j=-r;j<=r;j++)s+=a[clamp(j,0,N-1)]; for(let i=0;i<N;i++){o[i]=s/(2*r+1); s+=a[Math.min(N-1,i+r+1)]-a[Math.max(0,i-r)]} a=o} return a};
 const crossed=l=>{const a=l.filter(n=>n.f).sort((x,y)=>x.x-y.x); for(let i=1;i<a.length;i++)if(a[i].f<=a[i-1].f)return true; return false}, dist=(o,g)=>Math.min(...g.map(n=>Math.abs(n.x-o.x)));
 
 // notes that can matter at time t
@@ -85,7 +98,7 @@ export class Hand{
   rotAbout(p,axis,a){return new M4().makeTranslation(p.x,p.y,p.z).multiply(new M4().makeRotationAxis(axis,a)).multiply(new M4().makeTranslation(-p.x,-p.y,-p.z))}
   // plan entry, time -> delta matrices (rest space -> right-hand canonical world), one per joint
   pose(pl,notes,t,bone=false){ const {X,Y,Z,A:TW}=pl, ns=windowOf(pl.ns,Math.min(pl.mx,30),t-.6,t+.5), i=clamp(t*FPS,0,X.length-1.001), a=Math.floor(i), f=i-a, L=A=>A[a]*(1-f)+A[a+1]*f; let dip=0; const press=[0,0,0,0,0]; for(const n of ns){dip+=(n.vel/127)*.0065/(1+.35*ns.filter(q=>Math.abs(q.on-n.on)<.035).length-.35)*ss(n.on-.09,n.on,t)*(1-ss(n.on+.02,n.on+.22,t)); }
-    const w=new V(L(X),L(Y)-dip+.0012*Math.sin(t*1.7),L(Z)); const elbow=.13+.45*w.x; const yaw=L(TW); const roll=-.03; const vx=(X[Math.min(X.length-1,a+6)]-X[Math.max(0,a-6)])/(12/FPS);
+    const w=new V(L(X),L(Y)-dip+.0012*Math.sin(t*1.7),L(Z)); const elbow=pl.near?.05+.28*w.x:.13+.45*w.x; /* the inner elbows of two players stay close to their own body */ const yaw=L(TW); const roll=-.03; const vx=(X[Math.min(X.length-1,a+6)]-X[Math.max(0,a-6)])/(12/FPS);
     const base=new M4().makeRotationFromEuler(new THREE.Euler(.06+.5*(w.y-.034),yaw,roll-clamp(vx,-1,1)*.10,'YXZ')).multiply(this.B).scale(new V(SIZE,SIZE,SIZE)); const o=this.P[this.wr].clone().applyMatrix4(base); base.setPosition(w.x-o.x,w.y-o.y,w.z-o.z); const inv=base.clone().invert(); const D=this.D; for(let j=0;j<D.length;j++)D[j].copy(base); this.base=base; this.w=w; this.dir=new V(elbow+.02-w.x,-.01-w.y*.3,.36).normalize(); { // the elbow gives way before the wrist bends further than a wrist can
       const ax=new V(0,1,0).transformDirection(base),th=ax.angleTo(this.dir); this.axis=ax.clone(); if(th>1e-3){const q=new THREE.Quaternion().setFromUnitVectors(ax,this.dir); this.dir=ax.applyQuaternion(new THREE.Quaternion().slerp(q,.62*Math.tanh(th/.62)/th)).normalize()} } this.tip=[]; this.err=[];
     const off=(bone?.0042:.0076)*SIZE; for(const n of ns)if(n.f)press[n.f-1]=Math.max(press[n.f-1],ss(n.on-.06,n.on,t)*(1-ss(n.rel,n.rel+.1,t)))

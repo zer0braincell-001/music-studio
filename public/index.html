@@ -81,7 +81,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 #llist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);column-gap:28px}#llist li{display:flex;align-items:center;border-top:1px solid var(--line)}#llist li>button:first-child{flex:1;text-align:left;background:none;color:var(--ivory);box-shadow:none;transform:none;border-radius:0;padding:11px 0;line-height:1.3;min-height:64px}#llist li>button:first-child:hover b{color:var(--gold)}#llist b{display:block;font-weight:600;overflow-wrap:anywhere}#llist span{font-size:14px;font-weight:400;color:var(--mist)}#llist .del{flex:none;font-size:14px;color:var(--mist);padding:8px 0 8px 12px}#llist .del[data-sure]{color:var(--bad)}
 #lsay{margin-top:12px;color:var(--mist)}#lsay.bad{color:var(--bad)}@media(max-width:900px){#llist{grid-template-columns:1fr 1fr}}@media(max-width:620px){#llist{grid-template-columns:1fr}}
 #p-live,#p-audio{max-width:620px}#p-live>*+*,#p-audio>*+*{margin-top:14px}.acts{display:flex;flex-wrap:wrap;gap:12px;padding-bottom:4px}
-#app.busy :is(#hb,#view,#shape,#looks,#fmt,#qual,#bar,.lk,#lab){opacity:.4;pointer-events:none}
+#app.busy :is(#hb,#view,#shape,#looks,#pl,#fmt,#qual,#bar,.lk,#lab){opacity:.4;pointer-events:none}
 #err{margin:0 0 22px;padding:12px 16px;border-radius:5px;background:var(--deep);border-left:4px solid var(--bad);color:var(--bad);max-width:620px}
 
 @media(max-width:900px){html,body{height:auto}body{background:var(--baize)}#app{display:block;height:auto}#left{position:sticky;top:0;z-index:4}#stage{height:min(56.25vw,44vh)}#app.v #stage,#app.s #stage{height:52vh}#side{border:0;overflow:visible}#tabs{position:static;background:none;padding-bottom:4px}#app.rec #stage{height:62vh}.pane{padding-top:16px}
@@ -103,6 +103,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <div class="pane" id="gaya" role="tabpanel" aria-labelledby="t-gaya">
 <section id="tools" hidden><h2>Birama</h2><div id="ml" class="stack"><label><select id="meter" aria-label="Birama"><option value="" id="m0">Tebak otomatis</option><option>2/4</option><option>3/4</option><option>4/4</option><option>6/8</option></select></label><p class="note" id="mh">Garis birama bergeser? Klik not yang seharusnya jadi ketukan pertama, lalu pilih "Awal birama".</p></div><p class="note" id="mx" hidden>Partitur ini berasal dari file aslinya, jadi tidak ada yang perlu ditebak.</p></section>
 <section class="anim"><h2>Tangan dan suasana</h2><div id="looks"></div></section>
+<section><h2>Pemain</h2><div class="seg" id="pl" role="group" aria-label="Pemain"><button data-v="1">Satu orang</button><button data-v="2">Duet</button></div></section>
 <section class="anim"><h2>Tulisan pada not</h2><div class="seg" id="lab"><button data-v="name">Nada</button><button data-v="finger">Jari</button><button data-v="none">Kosong</button></div></section>
 <section><h2>Judul di layar</h2><div class="stack"><label class="f"><span>Judul</span><input id="title" maxlength="60" autocomplete="off"></label><label class="f"><span>Komposer</span><input id="by" maxlength="60" autocomplete="off"></label></div></section>
 <section class="anim" id="fx" hidden><h2>Jari yang kamu ganti</h2><button id="reset"></button></section></div>
