@@ -26,8 +26,14 @@ const tuts=new Tuts($('tuts'),async(m,v)=>{ await audioOn(); return piano.press(
 // ---- light or dark ---- The page belongs to the picture: watercolour opens the sketchbook, the cinematic look opens the instrument itself. The player can lock either.
 const alami=()=>/water/.test(P.look)?'terang':'gelap', mode=()=>P.mode==='terang'||P.mode==='gelap'?P.mode:alami();
 function tema(){ const d=document.documentElement.dataset,m=mode(); d.mode=m; tuts.gambar(m); d.gaya=/water/.test(P.look)?'air':'sine'; d.sudut=bio()?P.sudut:P.kamera; press('tema','v',P.mode); document.querySelectorAll('button.mode').forEach(b=>{b.setAttribute('aria-label',m==='gelap'?'Ganti ke tampilan terang':'Ganti ke tampilan gelap');b.title=b.getAttribute('aria-label')}); if(E&&cur)drawRoll() }
-document.querySelectorAll('button.mode').forEach(b=>b.onclick=()=>{const m=mode()==='gelap'?'terang':'gelap'; P.mode=m===alami()?'auto':m; save(); tema()});
-$('tema').onclick=e=>{const v=e.target.dataset.v; if(v){P.mode=v;save();tema()}};
+document.querySelectorAll('button.mode').forEach(b=>b.onclick=()=>{const m=mode()==='gelap'?'terang':'gelap'; ubah(b,()=>{P.mode=m===alami()?'auto':m}).catch(console.error)});
+$('tema').onclick=e=>{const v=e.target.dataset.v; if(v)ubah(e.target,()=>{P.mode=v}).catch(console.error)};
+// The light spreads from the button that was pressed, and the dark draws it back in there. What the other mode is made of is fetched beforehand, or the new screen would come in without its paper and its letters.
+const HURUF={terang:['500 16px "Shantell Sans"','400 34px "Caveat Brush"'],gelap:['500 16px "Barlow Condensed"','600 16px "Barlow Condensed"','700 16px "Barlow Condensed"','600 32px "Bodoni Moda"']}, bahan={}, simpanan=[]; let ubahan=null;
+function bahanTema(m){ return bahan[m]??=(()=>{ const u=new Set(); for(const s of document.styleSheets){ let t=''; try{t=[...s.cssRules].map(q=>q.cssText).join('\n')}catch{continue} for(const [,p,isi] of t.matchAll(/([^{}]*)\{([^{}]*)\}/g))if(/:not\(\[data-mode="?gelap/.test(p)||!/data-mode="?gelap/.test(p)?m==='terang':m==='gelap')for(const [,f] of isi.matchAll(/url\("?(tema\/[\w.-]+)"?\)/g))u.add(f) } return Promise.all([...[...u].map(f=>{const i=new Image(); i.src=f; simpanan.push(i); return i.decode().catch(()=>{})}),...HURUF[m].map(h=>document.fonts.load(h).catch(()=>{}))]) })() }
+async function ubah(el,f){ const d=document.documentElement,dulu=mode(); f(); save(); const m=mode(); if(m===dulu||!document.startViewTransition||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return tema(); const ini=ubahan={}; const q=el.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2; await Promise.race([bahanTema(m),new Promise(r=>setTimeout(r,350))]); if(ini!==ubahan)return;
+  d.dataset.ubah=m; d.style.setProperty('--ux',x+'px'); d.style.setProperty('--uy',y+'px'); d.style.setProperty('--jauh',Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+'px');
+  const t=document.startViewTransition(()=>{ tema(); if(P.gitar&&GT?.E&&GT.hal!=='awal'){GT.ukur();GT.kotor=true;GT.gambar()} }); t.ready.catch(()=>{}); await t.finished.catch(()=>{}); if(ini===ubahan){ubahan=null;delete d.dataset.ubah} }
 const own=()=>cur?.audio&&P.src==='asli'&&!bio();
 const mmss=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}, secs=s=>{const m=/^(?:(\d+)[:.])?(\d+)$/.exec(String(s).trim());return m?(+m[1]||0)*60+ +m[2]:NaN};
 const save=()=>mem.set('prefs',P); 
@@ -225,7 +231,7 @@ $('reset').onclick=()=>{ mem.set(jari(),{}); reopen() };
 
 // ---- controls ----
 function press(box,attr,v){ document.querySelectorAll('#'+box+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===v)) }
-$('looks').onclick=e=>{const b=e.target.closest('button'); if(!b||busy)return; P.look=b.dataset.v; save(); press('looks','v',P.look); tema(); closePop(); dirty=true};
+$('looks').onclick=e=>{const b=e.target.closest('button'); if(!b||busy)return; ubah(b,()=>{P.look=b.dataset.v}).catch(console.error); press('looks','v',P.look); closePop(); dirty=true};
 $('shape').onclick=$('fmt').onclick=e=>{const v=e.target.dataset.v; if(!v||busy)return; P.fmt=v; save(); shape(); est()};
 $('qual').onclick=e=>{const v=e.target.dataset.v; if(!v||busy)return; P.q=v; save(); press('qual','v',v); est()};
 const span=(a,b)=>{$('from').value=mmss(a);$('to').value=mmss(b);est()}; $('rall').onclick=()=>{if(!busy&&E)span(0,E.total)}; $('r30').onclick=()=>{if(!busy&&E){const a=Math.floor(clamp(playing?now():pos,0,Math.max(0,E.total-30)));span(a,Math.min(E.total,a+30))}};
@@ -267,6 +273,6 @@ async function boot(st){ Object.assign(P,st?.P||{}); if(P.alat!=='biola')P.alat=
   $('msgt').textContent=bio()?'Menyetel biola':'Menyetel piano'; const alatnya=siapkan(); alatnya.catch(()=>{}); // starts while the lists come in
   try{ const lagu=assetText('songs.json').then(JSON.parse).then(sg=>{ songs=sg; $('songs').innerHTML=songs.map(s=>`<button data-id="${s.id}"><b>${utuh(s.title)}</b><span>${s.by}${s.duet?', duet':''}</span></button>`).join('') });
     await Promise.all([lagu,alatnya]); E=EG[P.alat]; shape(); await laguAwal(); if(st?.t){$('title').value=st.t[0];$('by').value=st.t[1];E.opt.title=st.t[0];E.opt.by=st.t[1];E.retitle();$('from').value=st.t[2];$('to').value=st.t[3];est()} pos=Math.min(LEAD+3.1,E.total); $('msg').hidden=true; dirty=true; ready(); requestAnimationFrame(frame); window.__e=E; if(globalThis.__ASET&&window.top!==window)$('hp').textContent='Ini baru pratinjau. Unduh file ini, lalu buka di Chrome supaya audio, live, dan partitur jalan penuh.';
-    bunyi().catch(()=>{}).then(()=>{ if(!navigator.connection?.saveData)setTimeout(()=>(bio()?suaraPiano():Promise.all([bahanBiola(),suaraBiola()])).catch(()=>{}),1500) }) // then, unseen, what the other instrument will want
+    bunyi().catch(()=>{}).then(()=>{ if(!navigator.connection?.saveData)bahanTema(mode()==='gelap'?'terang':'gelap'); if(!navigator.connection?.saveData)setTimeout(()=>(bio()?suaraPiano():Promise.all([bahanBiola(),suaraBiola()])).catch(()=>{}),1500) }) // then, unseen, what the other instrument will want
   }catch(e){ console.error(e); const m=/fetch|import|load|network/i.test(e.message)?'Sebagian aplikasi gagal dimuat. Cek internet, lalu muat ulang halaman ini.':e.message; $('msgt').textContent=m; $('prog').hidden=true; fail(m) } }
 milik(); const hot=window.claude?.hot; hot?.snapshot?.(()=>({P,t:[$('title').value,$('by').value,$('from').value,$('to').value]})); lib.start(); hot?.ready?hot.ready(boot):boot(hot?.data);
