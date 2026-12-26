@@ -9,6 +9,7 @@
 | [Transkun](https://github.com/Yujia-Yan/Transkun) 2.0, Yujia Yan dan Zhiyao Duan | Model audio ke not, diekspor ke ONNX dan dikecilkan ke 16 bit | MIT |
 | [WebXR generic hand](https://github.com/immersive-web/webxr-input-profiles) | Bentuk tangan manusia di `hand.json` | MIT |
 | Salamander Grand Piano, Alexander Holm | Suara piano di `piano/` | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), Versilian Studios | Suara biola di `biola/nada/` | CC0 1.0 |
 
 ## Lagu di `songs.json`
 
@@ -31,3 +32,7 @@ MIDI kedua karya Diabelli dirender ulang supaya tiap tangan punya jalur sendiri.
 Paket 49 lagu untuk library juga dari Mutopia. Penyunting dan lisensi tiap lagu ada di [`public/paket/kredit.txt`](../public/paket/kredit.txt).
 
 Teks lisensi ada di folder ini. Font Schibsted Grotesk, Lora, dan Poppins dimuat dari Google Fonts.
+
+## Lagu biola di `biola/lagu/`
+
+Canon in D, Ode to Joy, Minuet in G, dan Twinkle, Twinkle: melodi domain publik, partiturnya ditulis sendiri untuk aplikasi ini.

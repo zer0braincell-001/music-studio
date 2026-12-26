@@ -1,0 +1,7 @@
+VSCO 2: Community Edition
+https://github.com/sgossner/VSCO-2-CE
+Versilian Studios LLC (Sam Gossner dan kontributor)
+Lisensi: CC0 1.0 Universal (domain publik)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Dipakai di public/biola/nada: Solo Violin, Arco Vib. Nadanya dipaskan, volumenya diratakan, dan dibuat berulang oleh alat/biola-nada.py.

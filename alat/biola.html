@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><canvas id="c"></canvas><script type="importmap">{"imports":{"three":"/public/lib/three.module.js","three/addons/":"/public/lib/"}}</script>
+<script type="module">
+import {ViolinEngine} from '/public/biola/adegan.js'; import {readMidi,readXml,express} from '/public/score.js'; import {solo,slurs} from '/public/biola/rencana.js';
+const hand=await (await fetch('/public/hand.json')).json(); hand.arm=await (await fetch('/public/biola/lengan.json')).json(); hand.kiri=await (await fetch('/public/biola/kiri.json')).json();
+window.load=async(url,opt)=>{const b=await (await fetch(url)).arrayBuffer(),xml=/xml$/i.test(url),r=xml?readXml(new TextDecoder().decode(b)):readMidi(b),{notes,dropped}=solo(r); if(xml)slurs(r.xml,notes); const x=express(notes); window.e=new ViolinEngine(document.querySelector('#c'),1080,1920,hand,x,{title:r.title||'',by:r.by||'',lead:1.6,speed:.2,label:'note',...opt}); return {total:e.total,dropped,n:x.length,notes:e.P.notes.map(({s,semi,f,m,on,off,vel})=>({s,semi,f,m,on,off,vel})),strokes:e.P.B.map(b=>[b.t0,b.t1,b.dir])}};
+window.shot=(look,view,t,W,H,type='image/png')=>{e.setSize(W,H); e.setView(view); e.render(look,t); return document.querySelector('#c').toDataURL(type,.93)}; window.ready=true;
+</script>

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test uji/pustaka.test.js uji/duet.test.js uji/jari.test.js",
+    "test": "node --test uji/pustaka.test.js uji/duet.test.js uji/jari.test.js uji/biola.test.js",
     "satu-file": "node alat/satu-file.mjs",
     "pembaca-audio": "esbuild alat/dengar-worker.src.js --bundle --format=iife --minify --legal-comments=none --define:import.meta.url=self.location.href --outfile=public/dengar/worker.js"
   },

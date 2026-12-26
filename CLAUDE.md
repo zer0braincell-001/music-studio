@@ -12,6 +12,8 @@ Rekaman ke animasi dan partitur, main live lewat MIDI, partitur/MIDI/MusicXML ke
 - `dengar.js`, `dengar/`: model Transkun di browser, khusus piano. `live.js`: Web MIDI. `kamera.js`: jalur kamera.
 - `app.js`, `pustaka.js`: tampilan. `api/`, `server/`: login dan library.
 
+Tampilan: ruangan mengikuti alat musiknya (piano hijau laken dan gading, biola beludru anggur, maple, dan eboni; lihat `:root` di `index.html`). Emas berarti sedang aktif atau berbunyi. Tombol aksi berbentuk tuts, pilihan memakai `.seg` gelap.
+
 Kode sengaja padat, tanpa langkah build untuk situsnya. Teks antarmuka bahasa Indonesia sehari-hari.
 
 ## Cara mengecek
@@ -30,16 +32,20 @@ Kode sengaja padat, tanpa langkah build untuk situsnya. Teks antarmuka bahasa In
 - Main live dengan piano sungguhan belum pernah diuji.
 - Perubahan jari dan birama tersimpan per perangkat, belum ikut akun.
 
-## Fase berikutnya: biola
-Belum ada kode. Yang bisa dipakai ulang: gaya render, bentuk tangan dan IK jari, pembaca MusicXML, ekspor video, library, tampilan.
+## Biola
+Tab Piano dan Biola ada di halaman awal dan di studio (`setAlat` di `app.js`). Tiap alat punya mesin dan kanvas sendiri (`#c`, `#cb`); biola baru dimuat saat dipilih pertama kali. Kode di `public/biola/`, memakai ulang gaya, tangan, dan pascaproses dari `engine.js` tanpa mengubahnya. Elemen khusus piano memakai kelas `pno`, khusus biola `bio`.
+- `rencana.js`: not ke senar, posisi, jari (pemrograman dinamis dengan biaya pindah posisi dan pindah senar), kapan jari menekan dan lepas, arah dan jatah busur. Slur dibaca langsung dari MusicXML; MIDI memakai satu gesekan per not.
+- `tangan.js`: IK tangan kiri (`leftAt`), lengan busur (`rightAt`). `lengan.json`: pose lengan kanan per senar dan bagian busur, dibuat oleh `node alat/biola-lengan.mjs` (bukan ditulis tangan). Pose dasar per posisi dan senar dihitung sekali (`homes`), lalu `leftAt` bergerak di antaranya; hasilnya tersimpan di `kiri.json`.
+- `model.js`: biola dan busur berukuran asli (meter). `sudut.js`: tiga kamera, masing-masing portrait dan landscape. `adegan.js`: adegan dan landasan not.
 
-Yang harus baru:
-1. Pemetaan nada: satu nada bisa dimainkan di beberapa senar dan posisi. Perlu pemilih senar, posisi, dan jari, mirip penjarian piano tapi dengan biaya pindah posisi dan pindah senar.
-2. Tangan kiri: jari menekan senar, perpindahan posisi, vibrato, not rangkap.
-3. Tangan kanan: gesekan. Arah naik turun, sudut busur per senar, kecepatan, legato dari slur di partitur, pizzicato.
-4. Model biola dan busur 3D buatan sendiri atau berlisensi bebas.
-5. Suara biola berlisensi bebas. Sampel per not mudah terdengar kaku di legato.
-6. Rekaman biola: Transkun tidak bisa. Perlu model lain.
-7. Main live: biola tidak punya MIDI, jadi harus lewat mikrofon.
+Keputusan pengguna: tiga sudut (`atas`, `mata`, `samping`), semuanya ada landscape. Not meluncur di landasan lurus seperti piano, bukan melayang. Landasannya hanya empat senar (G tebal sampai E tipis), tanpa garis pembatas. Warna not menunjukkan senar.
 
-Urutan yang disarankan: mockup sudut kamera dulu, lalu satu lagu solo dari MusicXML dengan satu gaya, baru rekaman, lalu live. Jangan mengubah perilaku piano; `npm test` menjaganya.
+Cara mengecek: `node --test uji/biola.test.js`; gambar dengan `python3 alat/biola.py public/biola/lagu/canon.musicxml hasil human_cine,samping,8`. Suara: `suara.js` dan `nada/`, dibuat oleh `alat/biola-nada.py` dari VSCO 2 (CC0). Lagu contoh di `lagu/` ditulis sendiri dari melodi domain publik.
+- `solo` di `rencana.js` memilih bagian biola; kalau tidak ada, diambil melodinya, jadi lagu piano juga bisa dimainkan biola.
+
+Pelajaran:
+- "Kaku" bisa diukur. Versi pertama menempelkan tangan ke busur: pergelangan tidak pernah menekuk ke luar dan geser sampingnya 115 derajat. Pemain asli (22 violinis, HPPA 2024; 29(4)): sekitar 35 ke dalam, 34 ke luar, 21 ke samping, siku membuka dari pangkal ke ujung. Titik sentuh jari di busur tetap, tangan di sekitarnya bergerak; lengan berbalik arah lebih dulu, tangan menyusul.
+- Busur 75 cm bergerak mendatar tidak muat di layar 9:16. Sudut `samping` ada karena di situ busur bergerak naik turun. Sudut `atas` hanya memuat gesekan penuh di landscape.
+- Tidak ada badan pemain, jadi lengan memudar setelah siku (di cat air: sapuan kuas yang mengering). Kulit tangan aslinya berhenti di pergelangan; `adegan.js` memanjangkannya supaya pergelangan terlihat.
+
+Belum: mengganti jari biola dengan klik, pizzicato, rekaman biola (Transkun tidak bisa, perlu model lain), main live lewat mikrofon. Jangan mengubah perilaku piano; `npm test` menjaganya.
