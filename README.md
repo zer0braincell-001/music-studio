@@ -1,0 +1,55 @@
+# Music Studio
+
+Mengubah permainan piano jadi animasi dengan not berjatuhan dan tangan yang ikut main, lengkap dengan partitur dan video. Semuanya berjalan di browser, dan rekaman tidak diunggah ke mana pun.
+
+![Tampilan animasi](thumb.jpg)
+
+## Fitur
+
+- **Rekaman piano:** MP3, WAV, atau video dibaca jadi not, animasi, dan draf partitur. Suara rekaman aslinya tetap dipakai.
+- **Main live:** piano digital lewat kabel USB. Not naik dari tuts, lalu permainannya langsung jadi animasi.
+- **Partitur dan MIDI:** file `.mid`, `.musicxml`, atau `.mxl` jadi animasi.
+- **Simpan:** MP4 landscape atau portrait, MusicXML, dan MIDI.
+
+Tangannya bisa manusia atau tengkorak, suasananya sinematik atau cat air. Jari dan bentuk akor diatur otomatis.
+
+## Menjalankan
+
+Pakai Chrome atau Edge di laptop. Aplikasi ini butuh server web kecil, jadi `index.html` tidak bisa diklik dua kali:
+
+```
+python3 -m http.server 8000
+```
+
+Lalu buka http://localhost:8000. Untuk versi satu file yang bisa diklik dua kali:
+
+```
+npm install
+npm run satu-file
+```
+
+Hasilnya ada di `hasil/Music Studio.html`.
+
+## Isi
+
+| File | Isi |
+|---|---|
+| `app.js` | Tampilan, pemutar, ekspor video |
+| `engine.js` | Adegan 3D, gaya sinematik dan cat air |
+| `motion.js` | Penjarian dan gerak tangan |
+| `kamera.js` | Jalur kamera |
+| `score.js` | Membaca MIDI dan MusicXML, dinamika, pedal |
+| `skor.js` | Menulis partitur dan MIDI |
+| `dengar.js`, `dengar/` | Audio ke not |
+| `live.js` | Piano lewat USB dan keyboard laptop |
+
+## Batasan
+
+- Partitur dari rekaman atau main live adalah draf. Triplet belum terbaca, dan tempo bebas bisa meleset.
+- Main live lewat USB belum diuji dengan piano sungguhan.
+- Foto dan PDF partitur belum bisa dibaca.
+- Safari dan Firefox belum diuji. Safari tidak mendukung MIDI.
+
+## Lisensi
+
+Komponen pihak ketiga dan lagu punya lisensi masing-masing, lihat [`lisensi/`](lisensi/README.md). Saat mengunggah video, cantumkan kredit suara piano, dan penyunting partitur untuk Ballade No. 1.

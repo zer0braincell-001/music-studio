@@ -1,0 +1,13 @@
+{
+  "name": "music-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "satu-file": "node alat/satu-file.mjs",
+    "pembaca-audio": "esbuild alat/dengar-worker.src.js --bundle --format=iife --minify --legal-comments=none --define:import.meta.url=self.location.href --outfile=dengar/worker.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "onnxruntime-web": "1.31.1"
+  }
+}

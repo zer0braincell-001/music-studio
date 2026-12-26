@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Music Studio</title>
+<meta name="description" content="Rekaman piano, main live, atau partitur jadi animasi dengan tangan, partitur, dan video. Berjalan di browser.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&family=Lora:ital,wght@0,400;0,500;1,600&family=Poppins:wght@700&display=swap" rel="stylesheet">
+<style>
+/* Baize green, ivory and ebony. One rule for colour: gold means a key is down, so whatever is on is gold. */
+:root{color-scheme:dark;--baize:#17382f;--rail:#102a23;--deep:#081813;--line:#33604f;--ivory:#fbf9f2;--lip:#c9c5b6;--ink:#141613;--gold:#ffb23e;--goldlip:#b87414;--mist:#bcd3c8;--right:#ffb04a;--left:#79bdff;--bad:#ffc2b0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--baize);color:var(--ivory);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* a key: ivory, with a front edge, that goes down when pressed */
+button{cursor:pointer;min-height:44px;border:0;border-radius:3px 3px 7px 7px;padding:8px 16px;background:var(--ivory);color:var(--ink);font-weight:600;box-shadow:0 4px 0 var(--lip);transition:transform .07s,box-shadow .07s,background .12s}
+button:hover{background:#fff}
+button:active,button[aria-pressed=true],button[aria-selected=true],button.on{transform:translateY(3px);box-shadow:0 1px 0 var(--goldlip);background:var(--gold)}
+button:disabled{opacity:.45;cursor:default}
+button.text{background:none;box-shadow:none;color:var(--ivory);font-weight:500;padding:8px 10px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line);transform:none}button.text:hover{text-decoration-color:var(--ivory)}
+.seg{display:flex;gap:2px;padding:0 0 4px;background:linear-gradient(#050f0c,#0a1d18);border-radius:3px 3px 8px 8px}.seg button{flex:1;padding:8px 6px}
+.big{width:100%;min-height:54px;font-size:18px;font-weight:700}
+input:not([type=range],[type=checkbox],[type=file]),select{width:100%;min-height:44px;background:var(--deep);border:1px solid var(--line);border-radius:5px;padding:8px 12px}
+label{display:block}.f span{display:block;font-size:15px;color:var(--mist);margin-bottom:4px}
+.note{font-size:14px;line-height:1.45;color:var(--mist)}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--gold)}
+.sw{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:48px;cursor:pointer}.sw small{display:block;font-size:14px;color:var(--mist)}
+.sw input{appearance:none;flex:none;width:52px;height:30px;margin:0;border-radius:15px;background:var(--deep);border:1px solid var(--line);position:relative;cursor:pointer}.sw input::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:var(--mist);transition:left .12s}.sw input:checked{background:var(--gold);border-color:var(--gold)}.sw input:checked::after{left:25px;background:var(--ink)}
+progress{appearance:none;display:block;width:100%;height:10px;border:0;border-radius:5px;overflow:hidden;background:var(--deep)}progress::-webkit-progress-bar{background:var(--deep)}progress::-webkit-progress-value{background:var(--gold)}progress::-moz-progress-bar{background:var(--gold)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#app{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px;height:100%}
+#top{display:flex;gap:16px;align-items:center;padding:12px 18px 14px;background:var(--rail)}#top #hb{flex:none}
+#name{flex:1;line-height:1.25}#name b{display:block;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#info{font-size:14px;color:var(--mist);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view{flex:none;width:220px}
+#left{display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--deep)}
+#stage{position:relative;display:grid;place-items:center;overflow:hidden;container-type:size}
+#c{display:block;width:min(100cqw,calc(100cqh*var(--ar,1.7778)));aspect-ratio:var(--ar,1.7778);touch-action:manipulation;cursor:pointer}
+#msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;padding:24px;background:var(--deep);font-size:20px;font-weight:600}#msg progress{width:240px}
+#drop{position:fixed;inset:14px;z-index:30;border:3px dashed var(--gold);border-radius:10px;display:grid;place-items:center;background:#102a23f2;font-size:28px;font-weight:700;pointer-events:none}
+#pop{position:absolute;z-index:3;background:var(--rail);border:1px solid var(--line);border-radius:8px;padding:12px 12px 16px;width:272px;box-shadow:0 12px 32px #000a}
+#pop p{margin:0 0 8px;font-size:15px;font-weight:600}#popf{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-bottom:12px}#popf:empty{display:none}#popf button{padding:0}#pop .w{display:grid;grid-template-columns:1fr 1fr;gap:8px}#pop .w button{padding:8px 6px;font-size:15px}
+#bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:16px;align-items:center;padding:12px 18px 16px;background:var(--rail)}
+#play{width:60px;height:52px;padding:0;display:grid;place-items:center}#play svg,#full svg{fill:currentColor;width:24px;height:24px}
+#roll{position:relative;height:56px;border-radius:5px;background:var(--deep);cursor:pointer;touch-action:none}#roll canvas{width:100%;height:100%;display:block;border-radius:5px}
+#head{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;border-radius:2px;background:var(--ivory);left:0;pointer-events:none}
+#rng{position:absolute;top:0;bottom:0;background:#ffb23e2b;border-block:2px solid var(--gold);pointer-events:none}#rng i{position:absolute;top:-2px;bottom:-2px;width:14px;background:var(--gold);cursor:ew-resize;pointer-events:auto;touch-action:none}#rng i::before{content:"";position:absolute;inset:-6px -9px}#rng i::after{content:"";position:absolute;left:6px;top:18px;bottom:18px;width:2px;background:var(--ink)}#ha{left:-7px;border-radius:4px 0 0 4px}#hz{right:-7px;border-radius:0 4px 4px 0}
+#time{font-variant-numeric:tabular-nums;font-size:15px;color:var(--mist);white-space:nowrap}#full{width:48px;padding:0;display:grid;place-items:center}
+:fullscreen#left,#left.wide{position:fixed;inset:0;z-index:9;height:100%}
+#sheet{position:absolute;inset:0;overflow:auto;background:#fffefa;color:#161616;padding:22px 20px 60px}#sheet h2{font:500 28px/1.2 Lora,Georgia,serif;text-align:center}#sheet .b{margin:4px 0 0;text-align:center;font-size:15px;color:#55534c}#sheet svg{display:block;width:100%;height:auto}#sheet svg path{stroke:currentColor}#sheet g.note{cursor:pointer}#sheet g.on,#sheet g.on *{fill:#c25e00;color:#c25e00;stroke:#c25e00}#sheet .w{text-align:center;padding:80px 20px;font-size:20px;font-weight:600}
+#lv{position:absolute;left:18px;top:16px;display:flex;gap:10px;align-items:center;font-weight:600;padding:8px 14px;border-radius:5px;background:#081813cc;pointer-events:none}#lv i{width:12px;height:12px;border-radius:50%;background:#ff5a4d}
+
+#side{grid-column:2;grid-row:1/3;overflow-y:auto;border-left:1px solid #0a1d18;display:flex;flex-direction:column}
+#tabs{position:sticky;top:0;z-index:2;background:var(--rail);padding:12px 18px 14px}
+.pane{padding:20px 18px 32px;display:grid;gap:26px;align-content:start}.pane h2{font-size:17px;font-weight:700;line-height:1.3;margin-bottom:10px}
+#looks{display:grid;grid-template-columns:1fr 1fr;gap:12px 8px;padding-bottom:4px}#looks button{padding:5px 5px 0;text-align:left;overflow:hidden;font-size:15px}#looks button{background-clip:padding-box}#looks img{display:block;width:100%;height:auto;aspect-ratio:5/3;object-fit:cover;border-radius:2px}#looks span{display:block;padding:6px 5px 8px;line-height:1.25}
+.stack{display:grid;gap:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.head{display:flex;justify-content:space-between;align-items:baseline}.head button{min-height:32px;padding:0}
+#fmt button{display:flex;gap:10px;align-items:center;justify-content:center;text-align:left;line-height:1.2;padding:10px 8px;min-height:64px}#shape{flex:none;width:112px}#shape button{display:grid;place-items:center;padding:0}#shape i{border:2px solid currentColor;border-radius:2px;width:26px;height:16px;pointer-events:none}#shape [data-v=port] i{width:16px;height:26px}
+#fmt i{flex:none;border:2px solid currentColor;border-radius:2px;width:30px;height:18px;pointer-events:none}#fmt [data-v=port] i{width:18px;height:30px}#fmt span{pointer-events:none}#fmt small{display:block;font-weight:500;font-size:13px}
+#out video{display:block;width:100%;border-radius:5px;margin-bottom:12px;background:#000;max-height:340px}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0 12px;border-top:1px solid var(--line)}.row small{display:block;font-size:14px;color:var(--mist);font-weight:400}.row b{font-weight:600}.row button{flex:none}
+.lk{display:flex;flex-wrap:wrap;gap:0 18px;margin:-6px 0 -2px}.lk button{padding:0;font-size:15px}
+#kbm{position:relative;display:grid;grid-template-columns:repeat(10,1fr);gap:2px;height:104px}#kbm b{display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;background:var(--ivory);color:var(--ink);border-radius:0 0 4px 4px;font-size:14px}#kbm i{position:absolute;top:0;width:7.4%;height:62%;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;background:#111310;color:var(--ivory);border-radius:0 0 3px 3px;font:600 13px/1 inherit;font-style:normal}#kbm .on{background:var(--gold);color:var(--ink)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}details p{margin-bottom:12px}
+#l1{padding:24px 18px}#app.rec #tabs,#app.rec .pane:not(#l1),#app.rec #top,#app.rec #bar{display:none}#app.rec #left{grid-row:1/3}
+#toast{position:fixed;z-index:25;left:50%;bottom:104px;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100vw - 32px));display:flex;gap:12px;align-items:center;background:var(--ivory);color:var(--ink);border-radius:6px;padding:10px 10px 10px 18px;box-shadow:0 10px 30px #000a;font-weight:500}#toast button{background:none;box-shadow:none;transform:none;text-decoration:underline;text-underline-offset:3px;flex:none}
+
+/* the way in: three keys, C D E */
+#home{position:fixed;inset:0;z-index:20;overflow-y:auto;background:var(--baize);padding:22px max(20px,calc(50vw - 480px)) 40px;display:grid;align-content:start}
+#hh{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-bottom:clamp(8px,3vh,30px)}#hh span{font-weight:700}
+#home h1{font-size:clamp(30px,5vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin-bottom:10px}#hp{font-size:18px;color:var(--mist);margin-bottom:22px}
+#mode{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:0 0 12px;height:clamp(230px,38vh,340px);border-top:10px solid var(--rail)}
+#mode button{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;height:100%;border-radius:0 0 10px 10px;padding:18px 20px 20px;box-shadow:0 12px 0 var(--lip);line-height:1.2;font-weight:400}#mode button:hover{background:linear-gradient(#fbf9f2 45%,#ffdf9f)}#mode button:active,#mode button.on{transform:translateY(8px);box-shadow:0 4px 0 var(--goldlip);background:linear-gradient(#ffd48a,var(--gold))}
+#mode b{font-size:clamp(18px,2.6vw,27px);font-weight:700;letter-spacing:-.01em}#mode small{font-size:15px;margin-top:6px;color:#4a4a42}#mode .on small,#mode button:active small{color:var(--ink)}
+#mode i{position:absolute;top:0;height:50%;width:17%;background:linear-gradient(#2c2f2a,#0d0e0c 88%,#3a3d37 89%,#1b1d19);border-radius:0 0 6px 6px;transform:translateX(-50%);pointer-events:none;z-index:1}#mode i:nth-of-type(1){left:32%}#mode i:nth-of-type(2){left:68%}
+#under{margin-top:26px}#under h2{font-size:20px;font-weight:700;margin-bottom:8px}
+#songs{display:grid;grid-template-columns:repeat(3,1fr);column-gap:28px}#songs button{display:block;text-align:left;background:none;color:var(--ivory);box-shadow:none;transform:none;border-radius:0;border-top:1px solid var(--line);padding:11px 0;line-height:1.3;min-height:64px}#songs button:hover b{color:var(--gold)}#songs button:active{background:none}#songs b{display:block;font-weight:600}#songs span{font-size:14px;font-weight:400;color:var(--mist)}#songs [aria-pressed=true]{background:none}
+#p-live,#p-audio{max-width:620px}#p-live>*+*,#p-audio>*+*{margin-top:14px}.acts{display:flex;flex-wrap:wrap;gap:12px;padding-bottom:4px}
+#app.busy :is(#hb,#view,#shape,#looks,#fmt,#qual,#bar,.lk,#lab){opacity:.4;pointer-events:none}
+#err{margin:0 0 22px;padding:12px 16px;border-radius:5px;background:var(--deep);border-left:4px solid var(--bad);color:var(--bad);max-width:620px}
+
+@media(max-width:900px){html,body{height:auto}body{background:var(--baize)}#app{display:block;height:auto}#left{position:sticky;top:0;z-index:4}#stage{height:min(56.25vw,44vh)}#app.v #stage,#app.s #stage{height:52vh}#side{border:0;overflow:visible}#tabs{position:static;background:none;padding-bottom:4px}#app.rec #stage{height:62vh}.pane{padding-top:16px}
+#left.wide #stage,:fullscreen#left #stage{height:auto!important}#gaya{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
+@media(max-width:620px){#top{padding:10px 14px 12px;gap:12px;justify-content:space-between}#name{display:none}#view{width:146px}#view button,#hb{font-size:14px;padding-inline:4px}#hb{padding-inline:10px}#shape{width:92px}#top{gap:8px}#bar{grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;padding:10px 14px 12px}#time{grid-column:2;grid-row:2;font-size:14px}#play,#full{grid-row:1/3}#play{width:54px}#roll{height:44px}#mode button{padding:12px 10px 14px}#mode small{font-size:13px}#songs{grid-template-columns:1fr 1fr;column-gap:16px}#home{padding-inline:16px}#toast{bottom:20px}}
+</style></head><body>
+<div id="app">
+<header id="top"><button id="hb">Ganti lagu</button><div id="name"><b id="nt"></b><p id="info"></p></div><div class="seg anim" id="shape" role="group" aria-label="Bentuk layar"><button data-v="land" aria-label="Landscape" title="Landscape 16:9"><i></i></button><button data-v="port" aria-label="Portrait" title="Portrait 9:16"><i></i></button></div><div class="seg" id="view" role="group" aria-label="Yang ditampilkan"><button data-v="anim">Animasi</button><button data-v="sheet">Partitur</button></div></header>
+<main id="left">
+<div id="stage"><canvas id="c" width="1280" height="720" aria-label="Animasi piano. Klik untuk memutar atau menjeda."></canvas>
+<div id="sheet" tabindex="0" aria-label="Partitur" hidden></div><div id="lv" hidden><i></i><span id="lt">0:00</span></div>
+<div id="msg" role="status"><span id="msgt">Menyetel piano</span><progress id="prog" max="1" value="0"></progress></div>
+<div id="pop" role="dialog" aria-label="Pilihan not" hidden><p id="popt"></p><div id="popf"></div><div class="w"><button id="popa">Otomatis</button><button id="poph">Pindah tangan</button></div></div></div>
+<div id="bar"><button id="play" aria-label="Putar" title="Putar atau jeda (spasi)"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pi" d="M7 4l14 8-14 8z"/></svg></button>
+<div id="roll" role="slider" tabindex="0" aria-label="Posisi lagu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><canvas id="rc"></canvas><div id="rng" hidden><i id="ha" title="Awal video"></i><i id="hz" title="Akhir video"></i></div><div id="head"></div></div>
+<span id="time">0:00 / 0:00</span><button id="full" aria-label="Layar penuh" title="Layar penuh (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v2.500H5.500V10H3zM14 3h7v7h-2.500V5.500H14zM3 14h2.500v4.500H10V21H3zM18.500 14H21v7h-7v-2.500h4.500z"/></svg></button></div></main>
+
+<aside id="side" aria-label="Pengaturan"><div id="tabs"><div class="seg" role="tablist" aria-label="Pengaturan"><button role="tab" id="t-gaya" data-v="gaya" aria-controls="gaya">Gaya</button><button role="tab" id="t-suara" data-v="suara" aria-controls="suara">Suara</button><button role="tab" id="t-simpan" data-v="simpan" aria-controls="simpan">Simpan</button></div></div>
+<div class="pane" id="gaya" role="tabpanel" aria-labelledby="t-gaya">
+<section id="tools" hidden><h2>Birama</h2><div id="ml" class="stack"><label><select id="meter" aria-label="Birama"><option value="" id="m0">Tebak otomatis</option><option>2/4</option><option>3/4</option><option>4/4</option><option>6/8</option></select></label><p class="note" id="mh">Garis birama bergeser? Klik not yang seharusnya jadi ketukan pertama, lalu pilih "Awal birama".</p></div><p class="note" id="mx" hidden>Partitur ini berasal dari file aslinya, jadi tidak ada yang perlu ditebak.</p></section>
+<section class="anim"><h2>Tangan dan suasana</h2><div id="looks"></div></section>
+<section class="anim"><h2>Tulisan pada not</h2><div class="seg" id="lab"><button data-v="name">Nada</button><button data-v="finger">Jari</button><button data-v="none">Kosong</button></div></section>
+<section><h2>Judul di layar</h2><div class="stack"><label class="f"><span>Judul</span><input id="title" maxlength="60" autocomplete="off"></label><label class="f"><span>Komposer</span><input id="by" maxlength="60" autocomplete="off"></label></div></section>
+<section class="anim" id="fx" hidden><h2>Jari yang kamu ganti</h2><button id="reset"></button></section></div>
+
+<div class="pane" id="suara" role="tabpanel" aria-labelledby="t-suara" hidden>
+<section id="sr" hidden><h2>Sumber suara</h2><div class="seg" id="src"><button data-v="asli">Rekaman asli</button><button data-v="app">Piano aplikasi</button></div></section>
+<section><div class="head"><h2>Volume</h2><output id="vv">100%</output></div><input id="vol" type="range" min="0" max="100" step="5" value="100" aria-label="Volume"></section>
+<section><div class="head"><h2>Tempo</h2><span><button class="text" id="t100" hidden>Kembalikan</button> <output id="tv">100%</output></span></div><input id="tempo" type="range" min="50" max="150" step="5" value="100" aria-label="Tempo"><p class="note" id="tn" hidden>Tempo mengikuti rekaman asli. Pilih "Piano aplikasi" untuk mengubahnya.</p></section>
+<section id="pf"><h2>Permainan</h2><label class="sw"><span>Pedal otomatis<small>Nada tetap berbunyi saat jari lepas</small></span><input type="checkbox" id="pedal" checked></label><label class="sw"><span>Keras dan lembut<small>Hanya untuk file yang tekanannya rata</small></span><input type="checkbox" id="expr" checked></label></section></div>
+
+<div class="pane" id="simpan" role="tabpanel" aria-labelledby="t-simpan" hidden>
+<section class="stack"><h2 style="margin:0">Video</h2><div class="seg" id="fmt"><button data-v="port"><i></i><span>Portrait<small>Reels, TikTok</small></span></button><button data-v="land"><i></i><span>Landscape<small>YouTube</small></span></button></div>
+<div class="two"><label class="f"><span>Dari</span><input id="from" inputmode="numeric" value="0:00"></label><label class="f"><span>Sampai</span><input id="to" inputmode="numeric" value="0:30"></label></div><div class="lk"><button class="text" id="r30">30 detik dari sini</button><button class="text" id="rall">Seluruh lagu</button></div>
+<div class="seg" id="qual" role="group" aria-label="Kualitas"><button data-v="cepat">Cepat</button><button data-v="tajam">Tajam</button><button data-v="halus">Halus</button></div>
+<p class="note" id="est" role="status"></p><progress id="ep" max="1" value="0" hidden></progress><button class="big" id="go">Buat video</button>
+<div id="out" hidden><video id="vid" controls playsinline></video><button class="big" id="save">Simpan video</button></div></section>
+<section><h2>Not</h2><div class="row" id="sxr"><span><b>Partitur</b><small>MusicXML, bisa diedit di MuseScore</small></span><button id="sx" aria-label="Simpan partitur">Simpan</button></div><div class="row"><span><b>MIDI</b><small>Untuk aplikasi musik lain</small></span><button id="sm" aria-label="Simpan MIDI">Simpan</button></div></section>
+<details><summary>Kredit untuk keterangan video</summary><p class="note" id="cred"></p><button id="cc">Salin kredit</button></details></div>
+
+<div class="pane" id="l1" hidden><p id="ld" role="status"></p><div id="kbm" aria-hidden="true" hidden></div><button class="big" id="le">Selesai, jadikan animasi</button><button id="lr">Ulangi dari awal</button><label class="sw" id="ln"><span>Bunyikan dari laptop<small>Nyalakan kalau pianomu tidak bersuara</small></span><input type="checkbox" id="lsnd"></label></div>
+</aside></div>
+
+<div id="home" role="dialog" aria-modal="true" aria-labelledby="h1"><div id="hh"><span>Music Studio</span><button class="text" id="hc" hidden></button></div>
+<h1 id="h1">Mau mulai dari mana?</h1><p id="hp">Permainan piano jadi animasi dengan tangan, partitur, dan video.</p>
+<div id="mode"><button data-v="audio"><b>Rekaman piano</b><small>MP3, WAV, atau video</small></button><button data-v="live"><b>Main live</b><small>Piano digital lewat USB</small></button><button data-v="score"><b>Partitur, MIDI</b><small>MusicXML atau .mid</small></button><i></i><i></i></div>
+<div id="under"><p id="err" role="alert" hidden></p>
+<section id="p-score"><h2>Atau coba lagu yang sudah ada</h2><div id="songs"></div></section>
+<section id="p-audio" hidden><h2 id="ah">Mendengarkan rekaman</h2><progress id="ap" max="1" value="0"></progress><p id="as" role="status"></p><p class="note">Rekaman dibaca di laptopmu sendiri dan tidak diunggah ke mana pun.</p><button id="ax">Batalkan</button></section>
+<section id="p-live" hidden><div id="l0" class="stack"><h2 style="margin:0">Sambungkan pianomu</h2><p id="ls" role="status">Colok piano ke laptop lewat kabel USB dan nyalakan. Not naik dari tuts selama kamu main. Begitu selesai, permainanmu langsung jadi animasi.</p><div class="acts"><button id="lc">Sambungkan piano</button><button id="lk">Pakai keyboard laptop</button><button id="ll" hidden>Buka permainan terakhir</button></div><button class="text" id="lb" style="justify-self:start;padding-left:0">Kembali ke pilihan lagu</button></div></section></div></div>
+
+<div id="toast" role="alert" hidden><span id="tt"></span><button id="tx">Tutup</button></div>
+<div id="drop" hidden>Lepaskan file di sini</div>
+<input id="file" type="file" accept=".mid,.midi,.kar,.musicxml,.xml,.mxl" hidden><input id="afile" type="file" accept="audio/*,video/mp4,video/quicktime,.mp3,.wav,.m4a,.ogg,.flac" hidden>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/","mediabunny":"./lib/mediabunny.js"}}</script>
+<script type="module" src="app.js"></script>
+</body></html>

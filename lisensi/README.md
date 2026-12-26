@@ -1,0 +1,26 @@
+# Komponen pihak ketiga
+
+| Komponen | Dipakai untuk | Lisensi |
+|---|---|---|
+| [three.js](https://github.com/mrdoob/three.js) 0.170.0 | Grafis 3D | MIT |
+| [Mediabunny](https://github.com/Vanilagy/mediabunny) 1.64.0 | Membuat MP4 | MPL-2.0 |
+| [Verovio](https://github.com/rism-digital/verovio) 6.5.0 | Menggambar partitur | LGPL-3.0 |
+| [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) 1.31.1 | Menjalankan model audio | MIT |
+| [Transkun](https://github.com/Yujia-Yan/Transkun) 2.0, Yujia Yan dan Zhiyao Duan | Model audio ke not, diekspor ke ONNX dan dikecilkan ke 16 bit | MIT |
+| [WebXR generic hand](https://github.com/immersive-web/webxr-input-profiles) | Bentuk tangan manusia di `hand.json` | MIT |
+| Salamander Grand Piano, Alexander Holm | Suara piano di `piano/` | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+
+## Lagu di `songs.json`
+
+Semua dari [Mutopia Project](https://www.mutopiaproject.org/).
+
+| Lagu | Penyunting | Lisensi |
+|---|---|---|
+| Für Elise, Beethoven | Stelios Samelis | CC0 |
+| Prelude Op. 28 No. 20, Chopin | Magnus Lewis-Smith | CC0 |
+| Gymnopédie No. 1, Satie | Evin Robertson | CC0 |
+| Prelude in C BWV 846, Bach | Tobias Erbsland | CC0 |
+| Clair de lune, Debussy | Keith OHara | CC0 |
+| Ballade No. 1, Chopin | Javier Ruiz-Alma | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+
+Teks lisensi ada di folder ini. Font Schibsted Grotesk, Lora, dan Poppins dimuat dari Google Fonts.
