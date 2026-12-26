@@ -16,6 +16,9 @@ const L=[
 // chords as [beat, name], each only where it changes; words as [beat, text]
 export function urai(s){ const bar=s.bar.split('|').map(b=>{const i=b.indexOf(':'); return {c:b.slice(0,i).split(','),kata:b.slice(i+1).split(' ').map(w=>w==='.'?'':w.replaceAll('_',' '))}}),chord=[],n=s.birama; bar.forEach((b,i)=>b.c.forEach((c,j)=>{ if(chord.at(-1)?.[1]!==c)chord.push([i*n+Math.round(j*n/b.c.length),c]) })); return {...s,bars:bar,chord,total:bar.length*n,pakai:[...new Set(chord.map(c=>c[1]))]} }
 export const LAGU=L.map(urai);
+// songs for what is typed: a piece of the title or the composer, or the names of chords ("G D"), each of which the song has to use
+export const kata=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
+export const cariLagu=(q,chord=true)=>{ const t=kata(q),k=t.split(/[\s,]+/); return LAGU.filter(s=>kata(s.title+' '+s.by).includes(t)||chord&&k.every(c=>s.pakai.some(p=>p.toLowerCase()===c))) };
 export const latihan=(pola,chord)=>urai({...pola,title:pola.nama,bpm:80,bar:Array.from({length:32},()=>chord+':'+Array(pola.birama).fill('.').join(' ')).join('|')});
 export const diChord=(s,b)=>{ let i=0; while(i<s.chord.length-1&&s.chord[i+1][0]<=b+1e-6)i++; return i };
 // the stroke at eighth e of a song, or null outside it
