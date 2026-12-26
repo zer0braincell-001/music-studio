@@ -1,9 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "",
+  "installCommand": "npm ci --omit=dev",
   "buildCommand": "",
-  "outputDirectory": ".",
+  "outputDirectory": "public",
+  "regions": ["sin1"],
   "headers": [
     { "source": "/(dengar|piano|lib|look)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] }
   ]

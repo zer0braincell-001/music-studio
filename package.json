@@ -3,11 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test": "node --test uji/pustaka.test.js",
     "satu-file": "node alat/satu-file.mjs",
-    "pembaca-audio": "esbuild alat/dengar-worker.src.js --bundle --format=iife --minify --legal-comments=none --define:import.meta.url=self.location.href --outfile=dengar/worker.js"
+    "pembaca-audio": "esbuild alat/dengar-worker.src.js --bundle --format=iife --minify --legal-comments=none --define:import.meta.url=self.location.href --outfile=public/dengar/worker.js"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
     "onnxruntime-web": "1.31.1"
+  },
+  "dependencies": {
+    "@vercel/blob": "^3.0.1",
+    "jose": "^6.3.1"
   }
 }

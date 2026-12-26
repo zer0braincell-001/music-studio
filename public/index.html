@@ -75,6 +75,11 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 #mode i{position:absolute;top:0;height:50%;width:17%;background:linear-gradient(#2c2f2a,#0d0e0c 88%,#3a3d37 89%,#1b1d19);border-radius:0 0 6px 6px;transform:translateX(-50%);pointer-events:none;z-index:1}#mode i:nth-of-type(1){left:32%}#mode i:nth-of-type(2){left:68%}
 #under{margin-top:26px}#under h2{font-size:20px;font-weight:700;margin-bottom:8px}
 #songs{display:grid;grid-template-columns:repeat(3,1fr);column-gap:28px}#songs button{display:block;text-align:left;background:none;color:var(--ivory);box-shadow:none;transform:none;border-radius:0;border-top:1px solid var(--line);padding:11px 0;line-height:1.3;min-height:64px}#songs button:hover b{color:var(--gold)}#songs button:active{background:none}#songs b{display:block;font-weight:600}#songs span{font-size:14px;font-weight:400;color:var(--mist)}#songs [aria-pressed=true]{background:none}
+#p-lib{margin-bottom:34px}#p-lib h2{margin:0}#p-lib .head{margin-bottom:8px;gap:16px}#lacc{font-size:14px;color:var(--mist);text-align:right;overflow-wrap:anywhere}#lacc button{padding:0 0 0 8px;font-size:14px}
+#lin{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:14px 0}#lin p{color:var(--mist)}#lgsi{min-height:44px;color-scheme:light}
+#lact{display:flex;flex-wrap:wrap;gap:12px;padding:2px 0 14px}#lfind{flex:1;max-width:360px;min-width:200px}
+#llist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);column-gap:28px}#llist li{display:flex;align-items:center;border-top:1px solid var(--line)}#llist li>button:first-child{flex:1;text-align:left;background:none;color:var(--ivory);box-shadow:none;transform:none;border-radius:0;padding:11px 0;line-height:1.3;min-height:64px}#llist li>button:first-child:hover b{color:var(--gold)}#llist b{display:block;font-weight:600;overflow-wrap:anywhere}#llist span{font-size:14px;font-weight:400;color:var(--mist)}#llist .del{flex:none;font-size:14px;color:var(--mist);padding:8px 0 8px 12px}#llist .del[data-sure]{color:var(--bad)}
+#lsay{margin-top:12px;color:var(--mist)}#lsay.bad{color:var(--bad)}@media(max-width:900px){#llist{grid-template-columns:1fr 1fr}}@media(max-width:620px){#llist{grid-template-columns:1fr}}
 #p-live,#p-audio{max-width:620px}#p-live>*+*,#p-audio>*+*{margin-top:14px}.acts{display:flex;flex-wrap:wrap;gap:12px;padding-bottom:4px}
 #app.busy :is(#hb,#view,#shape,#looks,#fmt,#qual,#bar,.lk,#lab){opacity:.4;pointer-events:none}
 #err{margin:0 0 22px;padding:12px 16px;border-radius:5px;background:var(--deep);border-left:4px solid var(--bad);color:var(--bad);max-width:620px}
@@ -114,7 +119,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <div class="seg" id="qual" role="group" aria-label="Kualitas"><button data-v="cepat">Cepat</button><button data-v="tajam">Tajam</button><button data-v="halus">Halus</button></div>
 <p class="note" id="est" role="status"></p><progress id="ep" max="1" value="0" hidden></progress><button class="big" id="go">Buat video</button>
 <div id="out" hidden><video id="vid" controls playsinline></video><button class="big" id="save">Simpan video</button></div></section>
-<section><h2>Not</h2><div class="row" id="sxr"><span><b>Partitur</b><small>MusicXML, bisa diedit di MuseScore</small></span><button id="sx" aria-label="Simpan partitur">Simpan</button></div><div class="row"><span><b>MIDI</b><small>Untuk aplikasi musik lain</small></span><button id="sm" aria-label="Simpan MIDI">Simpan</button></div></section>
+<section><h2>Not</h2><div class="row" id="sxr"><span><b>Partitur</b><small>MusicXML, bisa diedit di MuseScore</small></span><button id="sx" aria-label="Simpan partitur">Simpan</button></div><div class="row"><span><b>MIDI</b><small>Untuk aplikasi musik lain</small></span><button id="sm" aria-label="Simpan MIDI">Simpan</button></div><div class="row" id="slr" hidden><span><b>Library</b><small id="sln">Buka lagi dari perangkat mana pun</small></span><button id="sl" aria-label="Simpan ke library">Simpan</button></div></section>
 <details><summary>Kredit untuk keterangan video</summary><p class="note" id="cred"></p><button id="cc">Salin kredit</button></details></div>
 
 <div class="pane" id="l1" hidden><p id="ld" role="status"></p><div id="kbm" aria-hidden="true" hidden></div><button class="big" id="le">Selesai, jadikan animasi</button><button id="lr">Ulangi dari awal</button><label class="sw" id="ln"><span>Bunyikan dari laptop<small>Nyalakan kalau pianomu tidak bersuara</small></span><input type="checkbox" id="lsnd"></label></div>
@@ -124,13 +129,16 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <h1 id="h1">Mau mulai dari mana?</h1><p id="hp">Permainan piano jadi animasi dengan tangan, partitur, dan video.</p>
 <div id="mode"><button data-v="audio"><b>Rekaman piano</b><small>MP3, WAV, atau video</small></button><button data-v="live"><b>Main live</b><small>Piano digital lewat USB</small></button><button data-v="score"><b>Partitur, MIDI</b><small>MusicXML atau .mid</small></button><i></i><i></i></div>
 <div id="under"><p id="err" role="alert" hidden></p>
-<section id="p-score"><h2>Atau coba lagu yang sudah ada</h2><div id="songs"></div></section>
+<div id="p-score"><section id="p-lib" hidden aria-labelledby="lh"><div class="head"><h2 id="lh">Library</h2><span id="lacc"><span id="lwho"></span> <button class="text" id="lout" hidden>Keluar</button></span></div>
+<div id="lin"><p>Masuk untuk membuka partitur yang kamu simpan, dari perangkat mana pun.</p><div id="lgsi"></div></div>
+<div id="lme" hidden><div id="lact"><button id="ladd">Tambah file</button><label id="lfind" hidden><input id="lq" type="search" placeholder="Cari judul atau komposer" aria-label="Cari judul atau komposer" autocomplete="off"></label></div><p id="lnone" class="note"></p><ul id="llist"></ul></div><p id="lsay" role="status" hidden></p></section>
+<section><h2>Atau coba lagu yang sudah ada</h2><div id="songs"></div></section></div>
 <section id="p-audio" hidden><h2 id="ah">Mendengarkan rekaman</h2><progress id="ap" max="1" value="0"></progress><p id="as" role="status"></p><p class="note">Rekaman dibaca di laptopmu sendiri dan tidak diunggah ke mana pun.</p><button id="ax">Batalkan</button></section>
 <section id="p-live" hidden><div id="l0" class="stack"><h2 style="margin:0">Sambungkan pianomu</h2><p id="ls" role="status">Colok piano ke laptop lewat kabel USB dan nyalakan. Not naik dari tuts selama kamu main. Begitu selesai, permainanmu langsung jadi animasi.</p><div class="acts"><button id="lc">Sambungkan piano</button><button id="lk">Pakai keyboard laptop</button><button id="ll" hidden>Buka permainan terakhir</button></div><button class="text" id="lb" style="justify-self:start;padding-left:0">Kembali ke pilihan lagu</button></div></section></div></div>
 
 <div id="toast" role="alert" hidden><span id="tt"></span><button id="tx">Tutup</button></div>
 <div id="drop" hidden>Lepaskan file di sini</div>
-<input id="file" type="file" accept=".mid,.midi,.kar,.musicxml,.xml,.mxl" hidden><input id="afile" type="file" accept="audio/*,video/mp4,video/quicktime,.mp3,.wav,.m4a,.ogg,.flac" hidden>
+<input id="file" type="file" accept=".mid,.midi,.kar,.musicxml,.xml,.mxl" hidden><input id="lfile" type="file" multiple accept=".mid,.midi,.kar,.musicxml,.xml,.mxl" hidden><input id="afile" type="file" accept="audio/*,video/mp4,video/quicktime,.mp3,.wav,.m4a,.ogg,.flac" hidden>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/","mediabunny":"./lib/mediabunny.js"}}</script>
 <script type="module" src="app.js"></script>
 </body></html>
