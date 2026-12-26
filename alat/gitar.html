@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><canvas id="c"></canvas><script type="importmap">{"imports":{"three":"/public/lib/three.module.js","three/addons/":"/public/lib/"}}</script>
+<script type="module">
+import {GuitarEngine} from '/public/gitar/adegan.js'; const hand=await (await fetch('/public/hand.json')).json();
+window.e=new GuitarEngine(document.querySelector('#c'),1280,720,hand,[],{title:'',by:'',lead:0,speed:.2,label:'finger'});
+window.shot=(look,view,chord,W,H,strum=null,type='image/jpeg')=>{e.setSize(W,H); e.setView(view); e.setChord(chord); e.strum=strum; e.render(look,9); return document.querySelector('#c').toDataURL(type,.93)}; window.titik=()=>{const L=e.kiri(e.chord),up=o=>{const a=o.pts[3].clone();a.y+=.008;return e.layar(a)}; return {jari:[1,2,3,4].map(k=>L.T[k].down?up(L.F[k]):null),nut:[0,1,2,3,4,5].map(i=>e.layar(e.titik0(i)))}}; window.ready=true;
+</script>

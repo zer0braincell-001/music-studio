@@ -84,7 +84,9 @@ Belum: mengganti jari biola dengan klik, pizzicato, rekaman biola (Transkun tida
 ## Berikutnya: gitar (dikerjakan di chat terpisah)
 Yang sudah dikatakan pengguna (26 Desember 2026): fokusnya **belajar**, yaitu chord itu memencet yang mana, teknik strum, dan sejenisnya. Bukan sekadar partitur jadi animasi seperti piano dan biola. Aturan yang tetap berlaku: jari otomatis, jangan mengubah piano dan biola, mulai dari mockup untuk dipilih, dan jangan push ke `main` sebelum pengguna bilang oke.
 
-Belum diputuskan, tanyakan dulu: akustik, klasik, atau listrik; pemula sekali atau sudah bisa; tampilan utamanya chord per chord, lagu dengan chord berjalan, atau dua-duanya; perlu mode kidal atau tidak.
+Diputuskan pengguna (26 Desember 2026): gitar akustik senar baja, pelajaran untuk pemula dari nol, tampilan utamanya dua-duanya (chord satu per satu dan lagu dengan chord berjalan), dan tidak perlu mode kidal.
+
+Yang sudah ada di branch `gitar`, belum tersambung ke `app.js`: `public/gitar/model.js` (gitar dreadnought ukuran asli), `chord.js` (chord pemula), `tangan.js` (`chordHand` menyelesaikan tangan kiri dari chordnya, `strumHand` tangan yang memegang pick), `adegan.js` (`GuitarEngine`, meminjam `ViolinEngine` tanpa mengubahnya), `sudut.js`. Nomor jari tiap chord masih ditulis di `chord.js`; yang otomatis baru pose tangannya. Belum ada gerak, baru pose diam. Cek dengan `node alat/gitar-chord.mjs` (meleset, tembus, tekuk pergelangan). Mockup untuk dipilih: `alat/gitar-mockup/`.
 
 Saran, belum disetujui pengguna:
 - Isi pelajaran: diagram chord dan tangan 3D yang memencetnya (nomor jari, senar yang dibiarkan bunyi atau diredam), pindah antarchord pelan-pelan, pola strum (turun, naik, redam) mengikuti ketukan dengan tempo yang bisa dilambatkan, lalu petikan dan barre.
