@@ -27,6 +27,8 @@ Semua dari [Mutopia Project](https://www.mutopiaproject.org/).
 | Sonatina Op. 163 No. 1, Rondo, Diabelli | Alberto Simões | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | Fantasia K. 594, Mozart | Felix Braun | CC0 |
 
+Peta tempo Ballade No. 1 diganti: tempo tiap bagian dibulatkan dari median 17 permainan di [ASAP dataset](https://github.com/fosfrancesco/asap-dataset) (Foscarin dkk., 2020, CC BY-NC-SA 4.0). Bobot di `public/napas.js` juga dipelajari dari dataset itu. Rekaman dan anotasinya tidak disertakan di sini.
+
 MIDI kedua karya Diabelli dirender ulang supaya tiap tangan punya jalur sendiri.
 
 Paket 49 lagu untuk library juga dari Mutopia. Penyunting dan lisensi tiap lagu ada di [`public/paket/kredit.txt`](../public/paket/kredit.txt).

@@ -1,5 +1,5 @@
 import {Engine,LOOKS,tint} from './engine.js';
-import {NAMES} from './motion.js';
+import {NAMES} from './motion.js'; import {napas} from './napas.js';
 import {readMidi,readXml,unzipXml,unzipMscx,unzipAll,express,ring,playable,players,roll,finish,who} from './score.js';
 import {writeScore,writeMidi} from './skor.js';
 import {asset,assetText,assetModule} from './aset.js';
@@ -17,7 +17,7 @@ const $=i=>document.getElementById(i), LEAD=1.6, clamp=(x,a,b)=>Math.min(b,Math.
 const pic=f=>globalThis.__ASET?'data:image/jpeg;base64,'+document.getElementById('aset:'+f).textContent.trim():f, look=k=>pic((bio()?'biola/':'')+'look/'+k+'.jpg');
 const LOOK=[['human_cine','Manusia, sinematik'],['bone_cine','Tengkorak, sinematik'],['human_water','Manusia, cat air'],['bone_water','Tengkorak, cat air']];
 const mem={get(k,d){try{return JSON.parse(localStorage.getItem('nj-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('nj-'+k,JSON.stringify(v))}catch{}}};
-const P=Object.assign({look:'human_cine',fmt:'land',lab:'name',expr:true,pedal:true,song:'elise',src:'asli',lsnd:false,vol:1,q:'tajam',tab:'gaya',alat:'piano',sudut:'samping',kamera:'atas',lagu:'canon',mode:'auto'},mem.get('prefs',{})); if(!LOOKS[P.look])P.look='human_cine';
+const P=Object.assign({look:'human_cine',fmt:'land',lab:'name',expr:true,napas:true,pedal:true,song:'elise',src:'asli',lsnd:false,vol:1,q:'tajam',tab:'gaya',alat:'piano',sudut:'samping',kamera:'atas',lagu:'canon',mode:'auto'},mem.get('prefs',{})); if(!LOOKS[P.look])P.look='human_cine';
 const piano=new Piano(); let E,songs=[],cur=null,notes=[],pos=0,playing=false,ctx,chain,c0=0,p0=0,idx=0,live=[],dirty=true,busy=false,picked=null,blob=null,tempo=1,view='anim',live_=null,orig=null,sheetFor=null,SH=null;
 // ---- which instrument ---- The piano is always there; the violin has its own stage and is fetched the first time it is asked for.
 const violin=new Violin(), SUDUT=[['atas','Atas'],['mata','Mata pemain'],['samping','Samping']], EG={}; let hand_=null;
@@ -41,10 +41,12 @@ const land=()=>P.fmt==='land'||!!live_; const size=h=>land()?[Math.round(h*16/9/
 let Q=720;
 
 // ---- song ----
+const main=c=>c.nafas?.maju??(t=>t), asli=c=>c.nafas?.balik??(t=>t); // seconds of the score -> as played, and back
 function build(){ // raw score -> what is played, at the chosen tempo
   if(bio()){ // the violin plays its own part, or the melody of a piano piece; strings, fingers and bow are worked out by the engine
     const v=cur.vio??=(()=>{const q=solo({notes:cur.base,lines:cur.lines}); if(cur.xml&&q.own)slurs(cur.xml,q.notes); return q})(); const r=v.notes.map(n=>({...n,on:n.on/tempo,off:n.off/tempo})),x=P.expr?express(r):r; E.setSong(x,{title:$('title').value,by:$('by').value,label:P.lab,lead:LEAD}); let sl=0; notes=E.P.notes.map(n=>{const q=n.src.slur||0,o={...n,on:n.on-LEAD,off:n.off-LEAD,end:n.off,tied:q&&q===sl};sl=q;return o}); drawRoll(); sheetFor=null; if(view==='sheet')sheet(); dirty=true; return }
-  const r=cur.raw.map(n=>({...n,on:n.on/tempo,off:n.off/tempo})); const x=P.expr&&!cur.audio?express(r):r; notes=cur.perf?x:roll(x); const ends=ring(notes,cur.pedal.map(([t,v])=>[t/tempo,v]),P.pedal); notes.forEach((n,i)=>n.end=ends[i]+LEAD);
+  // a score breathes; a recording already does
+  cur.nafas=P.napas&&!cur.audio&&!cur.perf?napas(cur.raw,cur.meta,$('by').value||cur.by):null; const W=main(cur); const r=cur.raw.map(n=>({...n,on:W(n.on)/tempo,off:W(n.off)/tempo})); const x=P.expr&&!cur.audio?express(r):r; notes=cur.perf?x:roll(x); const ends=ring(notes,cur.pedal.map(([t,v])=>[W(t)/tempo,v]),P.pedal); notes.forEach((n,i)=>n.end=ends[i]+LEAD);
   if(E)E.setSong(notes,{title:$('title').value,by:$('by').value,label:P.lab,lead:LEAD}); drawRoll(); sheetFor=null; if(view==='sheet')sheet(); dirty=true }
 const jari=()=>'jari-'+cur.key+(cur.duet?'-2':'');
 const sit=(n,h)=>{n.hand=h[0]; if(cur.duet)n.pl=h[1]==='2'?2:1}; // give a note to a hand
@@ -166,8 +168,8 @@ async function sheet(){ if(!cur||sheetFor===cur)return; const me=sheetFor=cur, b
     for(let p=1,n=tk.getPageCount();p<=n;p++){ const d=new DOMParser().parseFromString(tk.renderToSVG(p),'image/svg+xml').documentElement; d.querySelectorAll('script,foreignObject').forEach(x=>x.remove()); for(const x of [d,...d.querySelectorAll('*')])for(const a of [...x.attributes])if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value))x.removeAttribute(a.name); box.append(document.importNode(d,true)); if(p%2===0){await new Promise(r=>setTimeout(r)); if(sheetFor!==me||view!=='sheet'){if(sheetFor===me)sheetFor=null;return}} }
     SH={n:s.ids.map(([id,on,off])=>({el:box.querySelector('#'+id),on,off})).filter(x=>x.el).sort((a,b)=>a.on-b.on),by:new Map(s.ids.map(x=>[x[0],x[1]])),kind:s.kind}; follow(true)
   }catch(e){ sheetFor=null; box.textContent=''; w.textContent='Partitur gagal dibuat: '+(e.message||e); box.append(w) } }
-function follow(force){ if(!SH)return; const t=(pos-LEAD)*tempo, now=SH.n.filter(x=>x.on<=t+.02&&x.off>t); for(const x of lit)if(!now.includes(x))x.el.classList.remove('on'); for(const x of now)x.el.classList.add('on'); lit=now; if(now.length&&(playing||force)){const b=$('sheet').getBoundingClientRect(),r=now[now.length-1].el.getBoundingClientRect(); if(r.bottom>b.bottom-90||r.top<b.top+40)$('sheet').scrollTo({top:$('sheet').scrollTop+r.top-b.top-120,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})} }
-$('sheet').onclick=e=>{ const g=e.target.closest?.('g.note'); if(!g||!SH?.by.has(g.id)){closePop();return} const on=SH.by.get(g.id); picked=null; $('popt').textContent='Di '+mmss(on/tempo+LEAD); $('popf').innerHTML=''; $('popa').textContent='Putar dari sini'; $('poph').textContent='Awal birama'; $('poph').hidden=SH.kind!=='tebakan'; pick={on}; const s=$('stage').getBoundingClientRect(),p=$('pop'); p.hidden=false; p.style.left=clamp(e.clientX-s.left-132,8,s.width-272)+'px'; p.style.top=clamp(e.clientY-s.top+16,8,Math.max(8,s.height-130))+'px' };
+function follow(force){ if(!SH)return; const t=asli(bio()?{}:cur)((pos-LEAD)*tempo), now=SH.n.filter(x=>x.on<=t+.02&&x.off>t); for(const x of lit)if(!now.includes(x))x.el.classList.remove('on'); for(const x of now)x.el.classList.add('on'); lit=now; if(now.length&&(playing||force)){const b=$('sheet').getBoundingClientRect(),r=now[now.length-1].el.getBoundingClientRect(); if(r.bottom>b.bottom-90||r.top<b.top+40)$('sheet').scrollTo({top:$('sheet').scrollTop+r.top-b.top-120,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})} }
+$('sheet').onclick=e=>{ const g=e.target.closest?.('g.note'); if(!g||!SH?.by.has(g.id)){closePop();return} const on=SH.by.get(g.id); picked=null; $('popt').textContent='Di '+mmss(main(bio()?{}:cur)(on)/tempo+LEAD); $('popf').innerHTML=''; $('popa').textContent='Putar dari sini'; $('poph').textContent='Awal birama'; $('poph').hidden=SH.kind!=='tebakan'; pick={on}; const s=$('stage').getBoundingClientRect(),p=$('pop'); p.hidden=false; p.style.left=clamp(e.clientX-s.left-132,8,s.width-272)+'px'; p.style.top=clamp(e.clientY-s.top+16,8,Math.max(8,s.height-130))+'px' };
 let pick=null; function saveBar(f){ const k='birama-'+cur.key,b=mem.get(k,{}); f(b); mem.set(k,b); sheetFor=null; sheet() }
 $('meter').onchange=e=>saveBar(b=>{b.meter=e.target.value});
 $('sx').onclick=()=>{ if(cur&&!cur.xml)saveFile(fname()+'.musicxml',new Blob([score().xml],{type:'application/vnd.recordare.musicxml+xml'}),fail) };
@@ -204,7 +206,7 @@ function remember(){ const o={}; cur.raw.forEach((n,i)=>{const d={}; if(n.fx)d.f
 function resetLabel(){ const k=bio()?0:cur.raw.filter(n=>n.fx||n.hx).length; $('reset').textContent=k?`Kembalikan ${k} not ke otomatis`:''; $('fx').hidden=!k||view==='sheet' }
 $('c').onclick=e=>{ if(busy||!E||live_)return; if(playing){stop();return} const r=$('c').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,n=E.pick(P.look,x,y); if(!n){$('pop').hidden?play():closePop();return} picked=n; $('popt').textContent=`${NAMES[n.m%12]}${n.m/12-1|0}, ${n.pl?(n.pl===1?'primo, ':'secondo, '):''}tangan ${n.hand==='R'?'kanan':'kiri'}`; $('popf').innerHTML=[1,2,3,4,5].map(i=>`<button data-f="${i}" aria-pressed="${n.f===i}">${i}</button>`).join(''); const s=$('stage').getBoundingClientRect(),p=$('pop'); p.hidden=false; p.style.left=clamp(e.clientX-s.left-132,8,s.width-272)+'px'; p.style.top=clamp(e.clientY-s.top+16,8,Math.max(8,s.height-190))+'px' };
 $('popf').onclick=e=>{const f=+e.target.dataset.f; if(!f||!picked)return; cur.raw[picked.id].fx=f; closePop(); remember()};
-$('popa').onclick=()=>{ if(pick){const t=pick.on/tempo+LEAD-.05;closePop();seek(t);if(!playing)play();return} if(!picked)return; delete cur.raw[picked.id].fx; closePop(); remember() };
+$('popa').onclick=()=>{ if(pick){const t=main(bio()?{}:cur)(pick.on)/tempo+LEAD-.05;closePop();seek(t);if(!playing)play();return} if(!picked)return; delete cur.raw[picked.id].fx; closePop(); remember() };
 $('poph').onclick=()=>{ if(pick){const t=pick.on;closePop();saveBar(b=>{b.breaks=[...(b.breaks||[]).filter(x=>Math.abs(x-t)>.05),t]});return} if(!picked)return; const n=cur.raw[picked.id]; const H=cur.duet?['L2','R2','L','R']:['L','R']; sit(n,H[(H.indexOf(who(n))+1)%H.length]); n.hx=1; delete n.fx; closePop(); remember() };
 $('reset').onclick=()=>{ mem.set(jari(),{}); reopen() };
 
@@ -224,7 +226,7 @@ $('songs').onclick=async e=>{const b=e.target.closest('button'); if(!b||busy)ret
 $('file').onchange=e=>{const f=e.target.files[0]; e.target.value=''; if(f&&!busy)openFile(f)};
 let dr=0; addEventListener('dragenter',e=>{e.preventDefault();dr++;$('drop').hidden=false}); addEventListener('dragover',e=>e.preventDefault()); addEventListener('dragleave',()=>{if(--dr<=0){dr=0;$('drop').hidden=true}}); addEventListener('drop',e=>{e.preventDefault();dr=0;$('drop').hidden=true; dropped(e.dataTransfer.files)});
 for(const i of ['title','by'])$(i).oninput=()=>{E.opt.title=$('title').value;E.opt.by=$('by').value;E.retitle();$('nt').textContent=$('title').value||'Tanpa judul';dirty=true; if(view==='sheet'){const h=$('sheet').querySelector('h2');if(h)h.textContent=$('title').value}};
-for(const i of ['expr','pedal'])$(i).onchange=e=>{P[i]=e.target.checked;save();const t=pos;stop();build();pos=t};
+for(const i of ['expr','pedal','napas'])$(i).onchange=e=>{P[i]=e.target.checked;save();const t=pos;stop();build();pos=t};
 $('tempo').oninput=tempoUI; $('tempo').onchange=e=>{ stop(); const old=tempo; tempo=e.target.value/100; pos=Math.max(0,(pos-LEAD)*old/tempo+LEAD); build(); est(); tempoUI() };
 $('from').onchange=$('to').onchange=()=>{const [a,b]=range();$('from').value=mmss(a);$('to').value=mmss(b);est()};
 $('play').onclick=()=>playing?stop():play();
@@ -248,7 +250,7 @@ $('go').onclick=exportVideo;
 $('save').onclick=()=>{ if(blob)saveFile(blob.nm,blob,t=>{if(t)$('est').textContent=t}) };
 
 // ---- start ----
-async function boot(st){ Object.assign(P,st?.P||{}); if(P.alat!=='biola')P.alat='piano'; dress(); press('lab','v',P.lab); press('src','v',P.src); press('qual','v',P.q); press('fmt','v',P.fmt); setTab(P.tab); setView('anim'); $('vol').value=P.vol*100; $('vv').textContent=Math.round(P.vol*100)+'%'; $('app').inert=!$('home').hidden; $('lsnd').checked=P.lsnd; $('ll').hidden=!mem.get('take',null); $('expr').checked=P.expr; $('pedal').checked=P.pedal;
+async function boot(st){ Object.assign(P,st?.P||{}); if(P.alat!=='biola')P.alat='piano'; dress(); press('lab','v',P.lab); press('src','v',P.src); press('qual','v',P.q); press('fmt','v',P.fmt); setTab(P.tab); setView('anim'); $('vol').value=P.vol*100; $('vv').textContent=Math.round(P.vol*100)+'%'; $('app').inert=!$('home').hidden; $('lsnd').checked=P.lsnd; $('ll').hidden=!mem.get('take',null); $('expr').checked=P.expr; $('pedal').checked=P.pedal; $('napas').checked=P.napas;
   $('msgt').textContent=bio()?'Menyetel biola':'Menyetel piano'; const alatnya=siapkan(); alatnya.catch(()=>{}); // starts while the lists come in
   try{ const lagu=assetText('songs.json').then(JSON.parse).then(sg=>{ songs=sg; $('songs').innerHTML=songs.map(s=>`<button data-id="${s.id}"><b>${utuh(s.title)}</b><span>${s.by}${s.duet?', duet':''}</span></button>`).join('') });
     await Promise.all([lagu,alatnya]); E=EG[P.alat]; shape(); await laguAwal(); if(st?.t){$('title').value=st.t[0];$('by').value=st.t[1];E.opt.title=st.t[0];E.opt.by=st.t[1];E.retitle();$('from').value=st.t[2];$('to').value=st.t[3];est()} pos=Math.min(LEAD+3.1,E.total); $('msg').hidden=true; dirty=true; ready(); requestAnimationFrame(frame); window.__e=E; if(globalThis.__ASET&&window.top!==window)$('hp').textContent='Ini baru pratinjau. Unduh file ini, lalu buka di Chrome supaya audio, live, dan partitur jalan penuh.';

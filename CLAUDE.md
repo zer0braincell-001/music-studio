@@ -8,6 +8,7 @@ Rekaman ke animasi dan partitur, main live lewat MIDI, partitur/MIDI/MusicXML ke
 ## Peta kode (`public/`)
 - `engine.js`: adegan three.js, dua gaya render (`cine`, `water`), material, bangun geometri tangan (`handGeo`), not jatuh.
 - `motion.js`: penjarian (pemrograman dinamis), `Reach` (pergelangan yang bisa menjangkau tuts), putaran lengan (`turning`), lengkung loncatan (`arcs`), IK jari (`Hand.pose`).
+- `napas.js`: tempo yang bernapas untuk lagu piano yang temponya rata (tombol "Tempo bernapas"). `napas()` memberi `maju` (detik di partitur ke detik dimainkan) dan `balik`; pakai `main(cur)`/`asli(cur)` di `app.js` setiap kali memakai waktu dari `cur.raw`. Rekaman dan MIDI permainan asli tidak disentuh.
 - `musescore.js`: baca `.mscz`/`.mscx` (MuseScore 3 dan 4) dengan mengubahnya ke MusicXML, lalu lewat `readXml`. Dimuat hanya saat dibutuhkan. Di library tersimpan sebagai MusicXML.
 - `score.js`: baca MIDI dan MusicXML, bagi tangan dan pemain, dinamika, pedal. `skor.js`: tulis partitur dan MIDI.
 - `dengar.js`, `dengar/`: model Transkun di browser, khusus piano. `live.js`: Web MIDI. `kamera.js`: jalur kamera.
@@ -21,6 +22,7 @@ Kode sengaja padat, tanpa langkah build untuk situsnya. Teks antarmuka bahasa In
 - `npm test`: aturan akses library, duet, penjarian. Harus lolos sebelum push.
 - `node alat/ukur.mjs lagu.mid`: angka penjarian dan ketepatan jari.
 - `node alat/piano-gerak.mjs lagu.mid`: gerak pergelangan dan ruas jari piano, dengan ukuran yang sama seperti studi rekaman gerak pianis.
+- `node alat/kamera-piano.mjs lagu.mid`: seberapa sering tangan keluar layar di tiap sudut kamera piano. Harus 0%.
 - `python3 alat/bidik.py lagu.mid 10 0.1 8 human_cine hasil.jpg`: lihat gerakannya per gambar. Angka bagus belum tentu enak dilihat, jadi selalu lihat gambarnya.
 
 ## Pelajaran
@@ -30,6 +32,9 @@ Kode sengaja padat, tanpa langkah build untuk situsnya. Teks antarmuka bahasa In
 - Pergelangan piano dulu diam (0,2 derajat per delapan not; pianis asli 12,6: Goebl & Palmer 2013, doi 10.1371/journal.pone.0050901). Sekarang `wrists` di `motion.js` membuat satu gelombang per frase (turun di not pertama, naik di akhir), ditambah gerak kecil per not dan geser samping (`leading`). Buku jari tidak ikut bergeser, jadi ketepatan tuts tetap. Ujung jari (DIP) masih bergerak lebih sedikit dari pianis asli.
 - Ukur bentuk dasarnya juga, bukan hanya rentang geraknya. Pergelangan sudah benar tapi pengguna langsung melihat jarinya salah: telapak terlalu rendah (buku jari 25 mm di atas tuts), jadi ruas pertama menukik ke atas 21 derajat dan jari merayap seperti laba-laba. Acuannya "memegang bola" (foto benar dan salah: Yamaha, "Teaching Tips for Playing Even Scales"). Sekarang `LENGKUNG` menaikkan telapak ke sekitar 50 mm: buku jari menekuk 24-28, tengah 35, ujung 15 derajat. Akor lebar (oktaf) sengaja lebih datar. `Reach(hand,0)` memilih nomor jari dengan tinggi lama, jadi penjarian tidak berubah. Lihat selalu dari samping: `alat/samping.py`.
 - Muka depan tuts putih harus kelihatan sekitar 2,4 cm sebelum masuk ke balik papan kayu (permintaan pengguna: tuts jangan nanggung), dan papannya turun sampai menembus lantai supaya piano tidak melayang. Setelah mengubah bentuk tangan atau tuts, perbarui empat gambar di `look/`.
+- "Terlalu lambat di beberapa titik, tapi kalau dicepatkan ada yang kecepatan" berarti tempo antarbagian salah, bukan tempo keseluruhan. Ballade No. 1: file Mutopia memakai tempo tebakan (birama 138: 140, pianis sekitar 310). Bandingkan per birama dengan dataset ASAP (17 pianis): selisih khasnya turun dari 45% ke 6%. Tempo tiap bagian ada di `alat/napas/tempo.mjs`. Lagu bawaan lain masih memakai tempo dari filenya.
+- Bobot `napas.js` dipelajari dengan `alat/napas/ciri.mjs` lalu `belajar.py` dari ASAP (CC BY-NC-SA, datanya tidak ikut di repo). Pada karya yang disisihkan r sekitar 0,36 per ketukan; pianis dengan pianis lain sekitar 0,78, jadi ini arah yang benar, bukan tiruan pianis.
+- Piano punya tiga sudut (`KAMERA` di `engine.js`): `atas`, `mata`, `samping`, masing-masing landscape dan portrait. Biola dan piano mengingat sudutnya sendiri (`P.sudut`, `P.kamera`).
 - `readXml` dulu membuang istirahat di akhir birama kalau semua suara diam, dan mengabaikan fermata. Uji pembaca partitur dengan file yang sama dalam dua format (OpenScore punya `.mscz` dan `.mxl` berpasangan): bandingkan nada, waktu, dan panjangnya.
 - Ekspor MusicXML dari MuseScore membuang tempo yang disembunyikan (ritardando). File `.mscz` aslinya lebih lengkap.
 - Nama kelas CSS antarmuka jangan sama dengan kelas SVG partitur (`note`, `stem`, `chord`).
@@ -66,6 +71,6 @@ Pelajaran:
 
 Mulai: `boot` hanya menyiapkan alat yang terakhir dipakai; suara dan alat yang satunya menyusul di belakang (`satu`, `bunyi`, `siapkan`). Berkas baru yang dibutuhkan sejak awal ditambahkan ke daftar `modulepreload` di `index.html`. `lib/three.module.js` sudah dikecilkan dengan esbuild (r170). Tuts di halaman awal bisa dimainkan: `tuts.js`, garisnya diukur dari `tema/tuts-*`.
 
-Senar biola terpasang di dua ujung: masuk lubang tailpiece (E ke fine tuner) dan melilit pasaknya (`coil`, `pegX` di `model.js`).
+Senar biola terpasang di dua ujung: terkait ke empat fine tuner (permintaan pengguna: keempatnya, bukan cuma E) dan melilit pasaknya (`coil`, `pegX` di `model.js`).
 
 Belum: mengganti jari biola dengan klik, pizzicato, rekaman biola (Transkun tidak bisa, perlu model lain), main live lewat mikrofon. Jangan mengubah perilaku piano; `npm test` menjaganya.
