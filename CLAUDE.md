@@ -12,7 +12,7 @@ Rekaman ke animasi dan partitur, main live lewat MIDI, partitur/MIDI/MusicXML ke
 - `dengar.js`, `dengar/`: model Transkun di browser, khusus piano. `live.js`: Web MIDI. `kamera.js`: jalur kamera.
 - `app.js`, `pustaka.js`: tampilan. `api/`, `server/`: login dan library.
 
-Tampilan: ruangan mengikuti alat musiknya (piano hijau laken dan gading, biola beludru anggur, maple, dan eboni; lihat `:root` di `index.html`). Emas berarti sedang aktif atau berbunyi. Tombol aksi berbentuk tuts, pilihan memakai `.seg` gelap.
+Tampilan (dipilih pengguna dari enam mockup): dua mode, semua di `tema.css`. Terang = buku sketsa cat air. Gelap = alat musiknya sendiri: pernis dan beludru untuk biola, lak hitam untuk piano. `<html data-mode data-alat data-gaya data-sudut data-tab>` diatur `tema()` di `app.js`. Bawaannya `auto`: gaya cat air membuka terang, sinematik membuka gelap; tombol bulan/matahari menguncinya. Kuning berarti sedang aktif, di dua mode. Gambar latar di `tema/`. Tata letak menyempit di 1240, 900, dan 620 px.
 
 Kode sengaja padat, tanpa langkah build untuk situsnya. Teks antarmuka bahasa Indonesia sehari-hari.
 
@@ -39,6 +39,8 @@ Tab Piano dan Biola ada di halaman awal dan di studio (`setAlat` di `app.js`). T
 - `model.js`: biola dan busur berukuran asli (meter). `sudut.js`: tiga kamera, masing-masing portrait dan landscape. `adegan.js`: adegan dan landasan not.
 
 Keputusan pengguna: tiga sudut (`atas`, `mata`, `samping`), semuanya ada landscape. Not meluncur di landasan lurus seperti piano, bukan melayang. Landasannya hanya empat senar (G tebal sampai E tipis), tanpa garis pembatas. Warna not menunjukkan senar. Di landscape biolanya rebah mendatar dan landasan empat senar turun dari atas biola, di atas tangan kiri, bukan di ujungnya. Nada yang sedang ditekan diberi label dan garis warna ke titik jarinya, di semua gaya (`tagG` di `adegan.js`).
+
+Halaman awal biola: tiap senar jadi rak lagu. G mudah, D sedang, A sulit, E punyamu. Kartu hanya judul dan komposer, tanpa gambar not (permintaan pengguna). `rak.js` menggambar rak, cari, dan "Lihat semua"; `biola/lagu/rak.json` dibuat oleh `node alat/biola-rak.mjs`, jalankan lagi kalau lagu bertambah. Tingkatnya dihitung `biola/tingkat.js` dari posisi tangan dan kecepatan not; batas angkanya tebakan awal, belum dinilai pemain. Partitur atau MIDI yang dibuka tersimpan otomatis di IndexedDB (`Simpanan`), hanya di perangkat itu; Library di server tetap terpisah.
 
 Cara mengecek: `node --test uji/biola.test.js`; gambar dengan `python3 alat/biola.py public/biola/lagu/canon.musicxml hasil human_cine,samping,8`. Suara: `suara.js` dan `nada/`, dibuat oleh `alat/biola-nada.py` dari VSCO 2 (CC0). Lagu contoh di `lagu/` ditulis sendiri dari melodi domain publik.
 - `solo` di `rencana.js` memilih bagian biola; kalau tidak ada, diambil melodinya, jadi lagu piano juga bisa dimainkan biola.
