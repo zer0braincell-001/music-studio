@@ -1,7 +1,7 @@
 // Both hands in motion. A stand of the left hand is where the wrist is and where every fingertip wants to be; between two stands the fingers lift, travel and come down, and a finger that both chords share stays down.
 import * as THREE from 'three';
 import {finger,frame} from '../biola/tangan.js';
-import {CHORD,tekan} from './chord.js';
+import {CHORD,tekan,sama} from './chord.js';
 import {chordHand,strumHand} from './tangan.js';
 const V=THREE.Vector3,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const vs=a=>Array.from({length:a.length/3},(_,i)=>new V(a[i*3],a[i*3+1],a[i*3+2]));
@@ -10,9 +10,9 @@ export const kemas=s=>[s.w,s.f,s.p,...s.T.map(t=>t.at??t)].flatMap(v=>v.toArray(
 export class Tangan{
   constructor(h,r,pose={}){ this.h=h; this.r=r; this.pose=pose; this.memo={} }
   // n: how many fingers are down, in their order; the others wait above their place
-  posisi(k,n=9){ return this.memo[k+n]??=(()=>{ const c=CHORD[k],D=tekan(c).sort((a,b)=>a.f-b.f),[w,f,p,...T]=vs(this.pose.k?.[k]??kemas(chordHand(this.h,tekan(c)))),t=[null,null,null,null,null]; D.forEach((d,i)=>{ if(i<n)t[d.f]={s:d.s,fret:d.fret}; else T[d.f].add(new V(.006,.017,0)) }); return {k,w,f,p,T,t} })() }
-  antara(a,b,u){ if(u<=0)return a; if(u>=1)return b; const e=ss(.06,.94,u),up=Math.sin(Math.PI*clamp(u,0,1)),T=a.T.map((p,f)=>{ const q=b.T[f],x=a.t[f],y=b.t[f]; if(!f)return p.clone().lerp(q,e); if(x&&y&&x.s===y.s&&x.fret===y.fret)return p.clone().lerp(q,e); const d=(f-2.5)*.02,m=ss(.12+d,.86+d,u),o=p.clone().lerp(q,m); o.y+=(x||y?.016:.004)*Math.sin(Math.PI*clamp((u-d*.5)*1.02,0,1))**.8; return o });
-    const w=a.w.clone().lerp(b.w,e); w.x+=.003*up; w.y+=.003*up; const t=[null,1,2,3,4].map(f=>{if(!f)return null; const x=a.t[f],y=b.t[f]; return x&&y&&x.s===y.s&&x.fret===y.fret?y:u<.10?x:u>.93?y:null}); return {k:b.k,w,f:a.f.clone().lerp(b.f,e).normalize(),p:a.p.clone().lerp(b.p,e).normalize(),T,t} }
+  posisi(k,n=9){ return this.memo[k+n]??=(()=>{ const c=CHORD[k],D=tekan(c).sort((a,b)=>a.f-b.f),[w,f,p,...T]=vs(this.pose.k?.[k]??kemas(chordHand(this.h,tekan(c)))),t=[null,null,null,null,null]; D.forEach((d,i)=>{ if(i<n)t[d.f]=d; else T[d.f].add(new V(.006,.017,0)) }); return {k,w,f,p,T,t} })() }
+  antara(a,b,u){ if(u<=0)return a; if(u>=1)return b; const e=ss(.06,.94,u),up=Math.sin(Math.PI*clamp(u,0,1)),T=a.T.map((p,f)=>{ const q=b.T[f],x=a.t[f],y=b.t[f]; if(!f)return p.clone().lerp(q,e); if(sama(x,y))return p.clone().lerp(q,e); const d=(f-2.5)*.02,m=ss(.12+d,.86+d,u),o=p.clone().lerp(q,m); o.y+=(x||y?.016:.004)*Math.sin(Math.PI*clamp((u-d*.5)*1.02,0,1))**.8; return o });
+    const w=a.w.clone().lerp(b.w,e); w.x+=.003*up; w.y+=.003*up; const t=[null,1,2,3,4].map(f=>{if(!f)return null; const x=a.t[f],y=b.t[f]; return sama(x,y)?y:u<.10?x:u>.93?y:null}); return {k:b.k,w,f:a.f.clone().lerp(b.f,e).normalize(),p:a.p.clone().lerp(b.p,e).normalize(),T,t} }
   // the joints that go with a stand
   tubuh(s,left=true,h=this.h){ const w=s.w.clone(),base=frame(h,w,s.f,s.p,left),inv=base.clone().invert(); let F=s.T.map((t,k)=>finger(h,base,inv,k,t)); if(left)for(let i=0;i<4;i++){ const d=new V(); let n=.2; for(let f=1;f<5;f++)if(s.t[f]){n++;d.add(s.T[f]).sub(F[f].pts[3])} d.divideScalar(n); if(d.length()<1.5e-4)break; w.add(d); base.premultiply(new THREE.Matrix4().makeTranslation(d.x,d.y,d.z)); inv.copy(base).invert(); F=s.T.map((t,k)=>finger(h,base,inv,k,t)) } return {w,f:s.f,base,F} }
   // the strumming hand: q the string the pick is at (0 low E .. 5 high E, a little further on both sides), lift: off the strings
