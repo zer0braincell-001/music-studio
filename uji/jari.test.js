@@ -8,3 +8,5 @@ test('not berulang cepat berganti jari',()=>{for(const m of [77,78]){const f=pla
 test('not berulang pelan boleh satu jari',()=>{const f=play(Array(8).fill(76),.6).f; assert.equal(new Set(f).size,1)});
 test('lengan berputar di oktaf bergantian',()=>{const {p}=play([60,72,60,72,60,72,60,72,60,72],.18), r=[...p.R.Ro].slice(120,600).map(x=>x*57.3); assert.ok(Math.max(...r)-Math.min(...r)>14)});
 test('tangga nada tetap wajar',()=>{const f=play([60,62,64,65,67,69,71,72],.2).f; assert.deepEqual(f,[1,2,3,1,2,3,4,5])});
+// real pianists: 12.6 degrees of wrist over eight notes, and the hand hangs a little below the arm (Goebl & Palmer 2013)
+test('pergelangan ikut bernapas, tidak kaku',()=>{const {p,H}=play([60,62,64,65,67,65,64,62,60,62,64,65,67,65,64,62,60],.25),v=[]; for(let t=1.7;t<5.5;t+=1/60){H.pose(p.R,null,t); const k=H.P[H.C[2][0]].clone().applyMatrix4(H.base).sub(H.w).normalize(),a=H.dir.clone().negate().normalize(); v.push((Math.asin(k.y)-Math.asin(a.y))*180/Math.PI)} const r=Math.max(...v)-Math.min(...v); assert.ok(r>6&&r<30,'rentang '+r.toFixed(1))});

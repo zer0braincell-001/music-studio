@@ -1,6 +1,6 @@
 import {Engine,LOOKS,tint} from './engine.js';
 import {NAMES} from './motion.js';
-import {readMidi,readXml,unzipXml,unzipAll,express,ring,playable,players,roll,finish,who} from './score.js';
+import {readMidi,readXml,unzipXml,unzipMscx,unzipAll,express,ring,playable,players,roll,finish,who} from './score.js';
 import {writeScore,writeMidi} from './skor.js';
 import {asset,assetText,assetModule} from './aset.js';
 import {decode,listen,stop as unload,tidy} from './dengar.js';
@@ -96,7 +96,7 @@ function reopen(){ const was=playing; stop(); open({...cur,raw:cur.base.map(n=>(
 $('pl').onclick=e=>{ const v=+e.target.dataset.v; if(!v||busy||!cur||(v===2)===cur.duet)return; mem.set('pemain-'+cur.key,v); reopen() };
 const noAudio='Rekaman biola belum bisa dibaca. Pakai partitur atau MIDI. Untuk rekaman piano, pindah dulu ke Piano.';
 const isAudio=f=>{const x=f.name.split('.').pop().toLowerCase(); return /^(mp3|wav|m4a|aac|ogg|opus|flac|webm|mp4|mov)$/.test(x)||/^audio\//.test(f.type)&&!/^(mid|midi|kar)$/.test(x)};
-async function readFile(f){ if(f.size>20e6)throw Error('File terlalu besar untuk sebuah partitur.'); const n=f.name,x=n.split('.').pop().toLowerCase(); let r; if(/^(mid|midi|kar)$/.test(x))r=readMidi(await f.arrayBuffer()); else if(x==='mxl')r=readXml(await unzipXml(await f.arrayBuffer())); else if(/^(musicxml|xml)$/.test(x))r=readXml(await f.text()); else throw Error(/^(pdf|png|jpe?g|webp|heic)$/.test(x)?'Foto dan PDF belum bisa dibaca. Ubah dulu ke MusicXML, misalnya lewat MuseScore atau Audiveris.':/^msc[zx]$/.test(x)?'File MuseScore belum bisa dibaca langsung. Buka di MuseScore, lalu ekspor ke MusicXML.':'Format ini belum didukung. Pakai rekaman audio, .mid, .musicxml, atau .mxl.');
+async function readFile(f){ if(f.size>20e6)throw Error('File terlalu besar untuk sebuah partitur.'); const n=f.name,x=n.split('.').pop().toLowerCase(); let r; if(/^(mid|midi|kar)$/.test(x))r=readMidi(await f.arrayBuffer()); else if(x==='mxl')r=readXml(await unzipXml(await f.arrayBuffer())); else if(/^(musicxml|xml)$/.test(x))r=readXml(await f.text()); else if(/^msc[zx]$/.test(x)){const {mscxXml}=await assetModule('musescore.js'); r=readXml(mscxXml(x==='mscz'?await unzipMscx(await f.arrayBuffer()):await f.text()))} else throw Error(/^(pdf|png|jpe?g|webp|heic)$/.test(x)?'Foto dan PDF belum bisa dibaca. Ubah dulu ke MusicXML, misalnya lewat MuseScore atau Audiveris.':'Format ini belum didukung. Pakai rekaman audio, .mid, .mscz, .musicxml, atau .mxl.');
   // a MIDI file has no composer, but its name often does: "Chopin - Nocturne.mid"
   const nm=n.replace(/\.[^.]+$/,'').replace(/_+/g,' ').trim(), cut=/^(\S.{0,40}?) - (.+)$/.exec(nm); return {r,title:r.title||(cut?cut[2]:nm.replace(/-+/g,' ')),by:r.by||(!r.title&&cut?cut[1]:'')} }
 async function openFile(f,saved,punya){ if(hearing)return; await booted; fail(''); try{ if(isAudio(f)){ if(bio())throw Error(noAudio); return hear(f) } const {r,title,by}=await readFile(f);

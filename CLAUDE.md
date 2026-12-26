@@ -8,6 +8,7 @@ Rekaman ke animasi dan partitur, main live lewat MIDI, partitur/MIDI/MusicXML ke
 ## Peta kode (`public/`)
 - `engine.js`: adegan three.js, dua gaya render (`cine`, `water`), material, bangun geometri tangan (`handGeo`), not jatuh.
 - `motion.js`: penjarian (pemrograman dinamis), `Reach` (pergelangan yang bisa menjangkau tuts), putaran lengan (`turning`), lengkung loncatan (`arcs`), IK jari (`Hand.pose`).
+- `musescore.js`: baca `.mscz`/`.mscx` (MuseScore 3 dan 4) dengan mengubahnya ke MusicXML, lalu lewat `readXml`. Dimuat hanya saat dibutuhkan. Di library tersimpan sebagai MusicXML.
 - `score.js`: baca MIDI dan MusicXML, bagi tangan dan pemain, dinamika, pedal. `skor.js`: tulis partitur dan MIDI.
 - `dengar.js`, `dengar/`: model Transkun di browser, khusus piano. `live.js`: Web MIDI. `kamera.js`: jalur kamera.
 - `app.js`, `pustaka.js`: tampilan. `api/`, `server/`: login dan library.
@@ -19,16 +20,22 @@ Kode sengaja padat, tanpa langkah build untuk situsnya. Teks antarmuka bahasa In
 ## Cara mengecek
 - `npm test`: aturan akses library, duet, penjarian. Harus lolos sebelum push.
 - `node alat/ukur.mjs lagu.mid`: angka penjarian dan ketepatan jari.
+- `node alat/piano-gerak.mjs lagu.mid`: gerak pergelangan dan ruas jari piano, dengan ukuran yang sama seperti studi rekaman gerak pianis.
 - `python3 alat/bidik.py lagu.mid 10 0.1 8 human_cine hasil.jpg`: lihat gerakannya per gambar. Angka bagus belum tentu enak dilihat, jadi selalu lihat gambarnya.
 
 ## Pelajaran
 - Penjarian harus otomatis. Pengguna tidak mau mengatur jari satu per satu.
 - Ukur dulu keluhan dengan lagu sulit sungguhan, baru perbaiki. Hampir semua keluhan "aneh" ternyata punya sebab yang bisa dihitung.
 - Tangan terlihat hidup karena pergelangan, putaran lengan, dan jari yang lepas lebih awal, bukan karena teksturnya.
+- Pergelangan piano dulu diam (0,2 derajat per delapan not; pianis asli 12,6: Goebl & Palmer 2013, doi 10.1371/journal.pone.0050901). Sekarang `wrists` di `motion.js` membuat satu gelombang per frase (turun di not pertama, naik di akhir), ditambah gerak kecil per not dan geser samping (`leading`). Buku jari tidak ikut bergeser, jadi ketepatan tuts tetap. Ujung jari (DIP) masih bergerak lebih sedikit dari pianis asli.
+- `readXml` dulu membuang istirahat di akhir birama kalau semua suara diam, dan mengabaikan fermata. Uji pembaca partitur dengan file yang sama dalam dua format (OpenScore punya `.mscz` dan `.mxl` berpasangan): bandingkan nada, waktu, dan panjangnya.
+- Ekspor MusicXML dari MuseScore membuang tempo yang disembunyikan (ritardando). File `.mscz` aslinya lebih lengkap.
+- Nama kelas CSS antarmuka jangan sama dengan kelas SVG partitur (`note`, `stem`, `chord`).
 - MuseScore.com melarang unduhan otomatis. Sumber bebas yang dipakai: Mutopia. Cantumkan kredit di `lisensi/`.
 - Jangan masukkan rekaman pribadi, email, atau rahasia ke repo ini, karena publik.
 
 ## Belum
+- D.C., D.S., dan Coda di partitur belum diikuti; ulangan biasa dan kamar 1-2 sudah.
 - Main live dengan piano sungguhan belum pernah diuji.
 - Perubahan jari dan birama tersimpan per perangkat, belum ikut akun.
 
@@ -56,5 +63,7 @@ Pelajaran:
 - Yang lambat saat membuka biola bukan unduhannya, melainkan `violin()` yang menembakkan sinar ke pelat atas. `heights()` di `model.js` menggantinya, bentuknya persis sama.
 
 Mulai: `boot` hanya menyiapkan alat yang terakhir dipakai; suara dan alat yang satunya menyusul di belakang (`satu`, `bunyi`, `siapkan`). Berkas baru yang dibutuhkan sejak awal ditambahkan ke daftar `modulepreload` di `index.html`. `lib/three.module.js` sudah dikecilkan dengan esbuild (r170). Tuts di halaman awal bisa dimainkan: `tuts.js`, garisnya diukur dari `tema/tuts-*`.
+
+Senar biola terpasang di dua ujung: masuk lubang tailpiece (E ke fine tuner) dan melilit pasaknya (`coil`, `pegX` di `model.js`).
 
 Belum: mengganti jari biola dengan klik, pizzicato, rekaman biola (Transkun tidak bisa, perlu model lain), main live lewat mikrofon. Jangan mengubah perilaku piano; `npm test` menjaganya.
