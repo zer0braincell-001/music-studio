@@ -12,6 +12,7 @@ import {tingkat} from './biola/tingkat.js';
 import {Rak,Simpanan,utuh} from './rak.js';
 import {Tuts} from './tuts.js';
 import {Violin} from './biola/suara.js';
+import {urai} from './biola/lagu.js';
 const $=i=>document.getElementById(i), LEAD=1.6, clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const pic=f=>globalThis.__ASET?'data:image/jpeg;base64,'+document.getElementById('aset:'+f).textContent.trim():f, look=k=>pic((bio()?'biola/':'')+'look/'+k+'.jpg');
 const LOOK=[['human_cine','Manusia, sinematik'],['bone_cine','Tengkorak, sinematik'],['human_water','Manusia, cat air'],['bone_water','Tengkorak, cat air']];
@@ -77,7 +78,7 @@ $('sudut').onclick=e=>{const v=e.target.closest('button')?.dataset.v; if(!v||bus
 // ---- the songs of the violin, four strings full of them ----
 const gudang=new Simpanan(); 
 // a violin song: four numbers for each note (pitch, start and length in quarter notes, slur), made by alat/biola-lagu
-async function laguBiola(l){ const s=JSON.parse(await assetText('biola/lagu/'+l.id+'.json')),k=60/s.bpm,raw=[]; for(let i=0;i<s.n.length;i+=4){const [m,q,d,sl]=s.n.slice(i,i+4); raw.push({m,on:q*k,off:(q+d)*k,vel:75,hand:'R',part:'v',q,qe:q+d,...(sl&&{slur:sl})})} open({key:s.id??l.id,bawaan:true,title:s.title,by:s.by,ed:s.ed,lic:s.lic,src:s.src,raw,pedal:[],meta:{ts:s.ts,key:s.key,bpm:s.bpm},lines:{names:{v:'Biola'}}}) }
+async function laguBiola(l){ const s=JSON.parse(await assetText('biola/lagu/'+l.id+'.json')); open({key:s.id??l.id,bawaan:true,title:s.title,by:s.by,ed:s.ed,lic:s.lic,src:s.src,raw:urai(s),pedal:[],meta:{ts:s.ts,key:s.key,bpm:s.bpm},lines:{names:{v:'Biola'}}}) }
 const buka=l=>l.dari==='contoh'?presetBiola(l):laguBiola(l);
 async function ambil(l){ if(l.dari==='milik')return openFile(new File([l.data],l.name),null,l); if(l.dari==='library')return lib.muat(l.lib);
   await violinReady(); if(E!==EG.biola)return; await buka(l);

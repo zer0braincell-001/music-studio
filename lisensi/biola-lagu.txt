@@ -1,5 +1,5 @@
 Lagu biola di public/biola/lagu
-Not, slur, birama, dan nada dasarnya dibaca dari partitur di bawah ini oleh alat/biola-lagu. Hanya bagian biolanya yang diambil, istirahat panjang dipendekkan, dan temponya ditentukan sendiri.
+Not, slur, birama, dan nada dasarnya dibaca dari partitur di bawah ini oleh alat/biola-lagu. Hanya bagian biolanya yang diambil, istirahat lebih dari delapan detik dipendekkan, dan temponya ditentukan sendiri mengikuti kata tempo di partitur.
 Berkas yang asalnya CC BY-SA tetap berlisensi CC BY-SA.
 Mutopia Project: https://www.mutopiaproject.org
 OpenScore String Quartets: https://github.com/OpenScore/StringQuartets (salinan https://musescore.com/openscore-string-quartets)
