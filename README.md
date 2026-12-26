@@ -2,6 +2,8 @@
 
 Mengubah permainan piano jadi animasi dengan not berjatuhan dan tangan yang ikut main, lengkap dengan partitur dan video. Semuanya berjalan di browser, dan rekaman tidak diunggah ke mana pun.
 
+**[Buka aplikasinya](https://music-studio-beta-five.vercel.app/)** di Chrome atau Edge.
+
 ![Tampilan animasi](thumb.jpg)
 
 ## Fitur
@@ -13,7 +15,7 @@ Mengubah permainan piano jadi animasi dengan not berjatuhan dan tangan yang ikut
 
 Tangannya bisa manusia atau tengkorak, suasananya sinematik atau cat air. Jari dan bentuk akor diatur otomatis.
 
-## Menjalankan
+## Menjalankan di laptop sendiri
 
 Pakai Chrome atau Edge di laptop. Aplikasi ini butuh server web kecil, jadi `index.html` tidak bisa diklik dua kali:
 
