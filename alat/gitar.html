@@ -1,6 +1,9 @@
 <!doctype html><meta charset="utf-8"><canvas id="c"></canvas><script type="importmap">{"imports":{"three":"/public/lib/three.module.js","three/addons/":"/public/lib/"}}</script>
 <script type="module">
-import {GuitarEngine} from '/public/gitar/adegan.js'; const hand=await (await fetch('/public/hand.json')).json();
-window.e=new GuitarEngine(document.querySelector('#c'),1280,720,hand,[],{title:'',by:'',lead:0,speed:.2,label:'finger'});
-window.shot=(look,view,chord,W,H,strum=null,type='image/jpeg')=>{e.setSize(W,H); e.setView(view); e.setChord(chord); e.strum=strum; e.render(look,9); return document.querySelector('#c').toDataURL(type,.93)}; window.titik=()=>{const L=e.kiri(e.chord),up=o=>{const a=o.pts[3].clone();a.y+=.008;return e.layar(a)}; return {jari:[1,2,3,4].map(k=>L.T[k].down?up(L.F[k]):null),nut:[0,1,2,3,4,5].map(i=>e.layar(e.titik0(i)))}}; window.ready=true;
+// Any moment of the guitar as a picture. shot({look,view,W,H, a,b,u: chord a on its way to b, e: position in eighths and pola: the pattern, l: seconds an eighth lasts})
+import * as THREE from 'three'; import {GuitarEngine} from '/public/gitar/adegan.js'; import {Tangan,ayun} from '/public/gitar/gerak.js'; import {CHORD} from '/public/gitar/chord.js'; import {VIEWS} from '/public/gitar/sudut.js';
+const v=(x,y,z)=>new THREE.Vector3(x,y,z); VIEWS.petik={pos:v(.32,.34,.62),at:v(0,.02,.53),up:v(-1,0,0),fov:32}; VIEWS.serong={pos:v(.24,.20,.02),at:v(.015,.01,.07),up:v(-.3,1,0),fov:34};
+const [hand,pose]=await Promise.all(['hand','gitar/pose'].map(async f=>(await fetch('/public/'+f+'.json')).json()));
+const E=window.e=new GuitarEngine(document.querySelector('#c'),1280,720,hand,[],{title:'',by:'',lead:0,speed:.2,label:'finger'}),T=window.T=new Tangan(E.lh,E.rh,pose);
+window.shot=({look='human_cine',view='tegak',W=640,H=480,a='C',b=a,u=0,e=null,pola='DUDUDUDU',l=.3})=>{ E.setSize(W,H); E.setView(view); const L=T.tubuh(T.antara(T.posisi(a),T.posisi(b),u)),t=L.t??T.antara(T.posisi(a),T.posisi(b),u).t,h=e===null?null:ayun(e,l,n=>({jenis:pola[((n%8)+8)%8],dari:CHORD[a].bas})); E.isi={L,R:h&&T.petik(h.q,h.lift),tekan:t.map((q,f)=>q&&{...q,f}).filter(Boolean)}; E.render(look,9); return document.querySelector('#c').toDataURL('image/jpeg',.9) }; window.ready=true;
 </script>

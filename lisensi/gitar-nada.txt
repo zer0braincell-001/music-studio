@@ -1,0 +1,7 @@
+Discord GM Bank, 026 Acoustic Guitar (steel)
+https://github.com/sfzinstruments/Discord-SFZ-GM-Bank
+Martin HD-28, direkam Jeff Learman
+Lisensi: CC0 1.0 Universal (domain publik)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Dipakai di public/gitar/nada. Ekornya dipanjangkan dari bagian yang berulang dan diubah ke MP3 oleh alat/gitar-nada.py. Rekamannya sekitar 11 sen di bawah A = 440; public/gitar/suara.js membetulkannya saat dimainkan.

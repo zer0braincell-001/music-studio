@@ -19,7 +19,7 @@ Tampilan (dipilih pengguna dari enam mockup): dua mode, semua di `tema.css`. Ter
 Kode sengaja padat, tanpa langkah build untuk situsnya. Teks antarmuka bahasa Indonesia sehari-hari.
 
 ## Cara mengecek
-- `npm test`: aturan akses library, duet, penjarian. Harus lolos sebelum push.
+- `npm test`: aturan akses library, duet, penjarian, biola, gitar. Harus lolos sebelum push.
 - `node alat/ukur.mjs lagu.mid`: angka penjarian dan ketepatan jari.
 - `node alat/piano-gerak.mjs lagu.mid`: gerak pergelangan dan ruas jari piano, dengan ukuran yang sama seperti studi rekaman gerak pianis.
 - `node alat/kamera-piano.mjs lagu.mid`: seberapa sering tangan keluar layar di tiap sudut kamera piano. Harus 0%.
@@ -81,16 +81,17 @@ Permintaan lagu yang belum bisa: La Campanella (karyanya bebas, tapi belum ada f
 
 Belum: mengganti jari biola dengan klik, pizzicato, rekaman biola (Transkun tidak bisa, perlu model lain), main live lewat mikrofon. Jangan mengubah perilaku piano; `npm test` menjaganya.
 
-## Berikutnya: gitar (dikerjakan di chat terpisah)
-Yang sudah dikatakan pengguna (26 Desember 2026): fokusnya **belajar**, yaitu chord itu memencet yang mana, teknik strum, dan sejenisnya. Bukan sekadar partitur jadi animasi seperti piano dan biola. Aturan yang tetap berlaku: jari otomatis, jangan mengubah piano dan biola, mulai dari mockup untuk dipilih, dan jangan push ke `main` sebelum pengguna bilang oke.
+## Gitar (di branch `gitar`, belum di `main`)
+Fokusnya **belajar**, bukan partitur jadi animasi. Diputuskan pengguna (26 Desember 2026): gitar akustik senar baja, pemula dari nol, chord satu per satu dan lagu dengan chord berjalan dua-duanya ada, tanpa mode kidal. Dari enam mockup (`alat/gitar-mockup/`) dipilih "Chord 1: leher tegak" (leher berdiri persis seperti diagram chord) dan "Lagu 1: rel chord" (dua tangan di atas, balok chord, panah strum, dan lirik berjalan di bawah). Jari otomatis. Jangan mengubah piano dan biola, dan jangan push ke `main` sebelum pengguna bilang oke.
 
-Diputuskan pengguna (26 Desember 2026): gitar akustik senar baja, pelajaran untuk pemula dari nol, tampilan utamanya dua-duanya (chord satu per satu dan lagu dengan chord berjalan), dan tidak perlu mode kidal.
+Halamannya lapisan sendiri (`#gitar`) di atas halaman awal dan studio, bukan alat ketiga di `setAlat`: `P.gitar` dan `data-buka=gitar` di `<html>`, sedangkan `P.alat` tetap piano atau biola. Baru dimuat saat dibuka (`bukaGitar` di `app.js`). Kode di `public/gitar/`:
+- `halaman.js`: tiga pelajaran. Chord (dengarkan, satu jari dulu, latihan pindah), Strum (lima pola), Lagu (rel, tempo, tunggu sampai jari siap). Waktu dihitung dalam ketukan dari jam audio; `detak` menjadwalkan suara, `lihat` menaruh tangan. Terang memakai gaya cat air, gelap sinematik; manusia atau tengkorak ikut pilihan di piano.
+- `chord.js`: hanya fretnya yang ditulis; nomor jari dari `jari()`. Belum ada barre, dan chord yang butuh barre ditolak. `pindah(a,b)` membuat petunjuk pindah chord.
+- `gerak.js`: `Tangan` (pose antarchord; jari yang dipakai dua chord tidak diangkat) dan `ayun` (tangan kanan terus berayun, turun di ketukan, naik di antaranya, lewat di udara kalau tidak bunyi). `saat` memberi kapan tiap senar kena, dipakai suara dan getar senar juga, jadi gambar dan bunyi tidak bisa berbeda.
+- `tangan.js` menyelesaikan pose dari chordnya (sekitar 1 detik per chord), jadi hasilnya disimpan di `pose.json`. Setelah menambah chord atau mengubah `tangan.js`/`model.js`: `node alat/gitar-chord.mjs` (meleset, tembus, tekuk pergelangan, dan menulis `pose.json`).
+- `lagu.js`: pola dan lagu. Satu kata per ketukan, chord per birama. Lagu harus domain publik. `suara.js` dan `nada/`: Martin HD-28 (CC0), dibuat `alat/gitar-nada.py`.
+- `model.js`, `adegan.js` (`GuitarEngine`, meminjam `ViolinEngine` tanpa mengubahnya), `sudut.js`.
 
-Yang sudah ada di branch `gitar`, belum tersambung ke `app.js`: `public/gitar/model.js` (gitar dreadnought ukuran asli), `chord.js` (chord pemula), `tangan.js` (`chordHand` menyelesaikan tangan kiri dari chordnya, `strumHand` tangan yang memegang pick), `adegan.js` (`GuitarEngine`, meminjam `ViolinEngine` tanpa mengubahnya), `sudut.js`. Nomor jari tiap chord masih ditulis di `chord.js`; yang otomatis baru pose tangannya. Belum ada gerak, baru pose diam. Cek dengan `node alat/gitar-chord.mjs` (meleset, tembus, tekuk pergelangan). Mockup untuk dipilih: `alat/gitar-mockup/`.
+Cara mengecek: `node --test uji/gitar.test.js`; `alat/gitar.html` punya `shot({a,b,u,e,...})` untuk menggambar saat mana pun, misalnya setengah jalan dari G ke C.
 
-Saran, belum disetujui pengguna:
-- Isi pelajaran: diagram chord dan tangan 3D yang memencetnya (nomor jari, senar yang dibiarkan bunyi atau diredam), pindah antarchord pelan-pelan, pola strum (turun, naik, redam) mengikuti ketukan dengan tempo yang bisa dilambatkan, lalu petikan dan barre.
-- Partitur gitar ada: tablatur (enam garis, angka = fret), diagram chord, dan not balok. MusicXML menyimpan senar dan fret (`technical/string`, `technical/fret`) serta chord (`harmony`, `frame`); `readXml` belum membaca ketiganya. File Guitar Pro perlu pembaca tersendiri.
-- Bisa dipakai ulang: `leftHand` dan `leftAt` (`biola/tangan.js`) untuk tangan kiri, landasan senar, label titik jari (`tagG`), `Rak`, `Library` (tambah nilai `alat`, sekarang hanya mengenal `biola` dan selain itu piano), `setAlat`, dan `tema.css` (`data-alat`).
-- Yang baru: model gitar dan fret, tangan kanan yang men-strum (tidak ada busur), jari yang menekan di belakang fret, barre (satu jari menahan beberapa senar, `finger()` biola melarangnya), dan suara petikan (cari sampel CC0).
-- Pelajaran yang sudah mahal: cari foto dan ukuran tangan pemain sungguhan sebelum membuat pose, dan perlihatkan gambarnya lebih awal.
+Belum: barre (F, Bm), petikan, capo, penyetem, chord dari file pengguna (`readXml` belum membaca `harmony`, `frame`, `technical/string` dan `fret`; Guitar Pro perlu pembaca sendiri), video dari halaman gitar. Pose tangan belum dibandingkan dengan foto pemain sungguhan, dan belum pernah dinilai pemain gitar.

@@ -10,6 +10,7 @@
 | [WebXR generic hand](https://github.com/immersive-web/webxr-input-profiles) | Bentuk tangan manusia di `hand.json` | MIT |
 | Salamander Grand Piano, Alexander Holm | Suara piano di `piano/` | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), Versilian Studios | Suara biola di `biola/nada/` | CC0 1.0 |
+| [Discord GM Bank](https://github.com/sfzinstruments/Discord-SFZ-GM-Bank), gitar Martin HD-28 rekaman Jeff Learman | Suara gitar di `gitar/nada/` | CC0 1.0 |
 
 ## Lagu di `songs.json`
 
@@ -34,6 +35,10 @@ MIDI kedua karya Diabelli dirender ulang supaya tiap tangan punya jalur sendiri.
 Paket 49 lagu untuk library juga dari Mutopia. Penyunting dan lisensi tiap lagu ada di [`public/paket/kredit.txt`](../public/paket/kredit.txt).
 
 Teks lisensi ada di folder ini. Font Schibsted Grotesk, Lora, dan Poppins dimuat dari Google Fonts.
+
+## Lagu gitar di `gitar/lagu.js`
+
+Skip to My Lou, Amazing Grace, When the Saints Go Marching In, Silent Night, Auld Lang Syne, dan Twinkle, Twinkle, Little Star: lagu dan lirik domain publik. Chord dan letak katanya ditulis sendiri untuk aplikasi ini.
 
 ## Lagu biola di `biola/lagu/`
 

@@ -6,6 +6,6 @@
   "outputDirectory": "public",
   "regions": ["sin1"],
   "headers": [
-    { "source": "/(dengar|piano|lib|look|tema|paket|biola/nada|biola/look)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] }
+    { "source": "/(dengar|piano|lib|look|tema|paket|biola/nada|biola/look|gitar/nada)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] }
   ]
 }
