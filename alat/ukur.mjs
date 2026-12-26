@@ -1,0 +1,9 @@
+// Measures the piano hands on MIDI files: which finger takes a leap, how repeated notes are played, how far fingertips miss their keys.
+// node alat/ukur.mjs file.mid [more.mid]
+import fs from 'node:fs'; import path from 'node:path'; import {register} from 'node:module';
+const at=f=>new URL('../public/'+f,import.meta.url), three=at('lib/three.module.js').href; register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,n){return s==='three'?{url:${JSON.stringify(three)},shortCircuit:true}:n(s,c)}`));
+const S=await import(at('score.js')), M=await import(at('motion.js')), hd=JSON.parse(fs.readFileSync(at('hand.json')));
+for(const f of process.argv.slice(2)){ const b=fs.readFileSync(f), r=S.readMidi(b.buffer.slice(b.byteOffset,b.byteOffset+b.length)), duet=S.players(r.notes,r.lines); S.playable(r.notes); const x=S.roll(S.express(r.notes)); S.ring(x,r.pedal,true);
+  const T=x.reduce((a,n)=>Math.max(a,n.off),0)+4, H=new M.Hand(hd), P=M.plan(x,1.6,T,H), top={}, low={}, err=[]; let rep=0,same=0;
+  for(const h in P){ const p=P[h],s=p.s,G=p.G; G.forEach((g,i)=>{ for(const q of g.n)if(q.f){H.pose(p,null,q.on+.015);err.push(H.err[q.f-1]*1000)} const a=G[i-1],c=G[i+1]; if(!a||!c||g.n.length>1)return; const v=g.n[0].m*s, all=[...a.n,...c.n].map(n=>n.m*s), k=g.n[0].f; if(c.t-a.t<1){if(v-Math.max(...all)>=9)top[k]=(top[k]||0)+1; if(Math.min(...all)-v>=9)low[k]=(low[k]||0)+1} if(a.n.length===1&&a.n[0].m===g.n[0].m&&g.t-a.t<.2){rep++;if(a.n[0].f===k)same++} }) }
+  err.sort((a,b)=>a-b); console.log(path.basename(f),duet?'(duet)':'','\n  jari di puncak loncatan',top,'di dasar',low,`\n  not berulang cepat dengan jari sama: ${same} dari ${rep}`,`\n  meleset lebih dari 8 mm: ${(err.filter(e=>e>8).length/err.length*100).toFixed(1)}%, lebih dari 20 mm: ${(err.filter(e=>e>20).length/err.length*100).toFixed(2)}%`) }
