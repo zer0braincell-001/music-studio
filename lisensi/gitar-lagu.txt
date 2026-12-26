@@ -1,0 +1,39 @@
+Lagu di halaman gitar
+=====================
+
+public/gitar/lagu.json (173 lagu) dibuat oleh alat/gitar-lagu/buat.mjs dari OpenEWLD:
+https://github.com/00sapo/OpenEWLD, lisensi MIT. Isinya partitur chord dan melodi yang dulu
+ditulis para pengguna Wikifonia. Kutipan yang diminta pembuatnya:
+  F. Simonetta, F. Carnovalini, N. Orio, A. Roda, "Symbolic Music Similarity through a
+  Graph-based Representation", Audio Mostly 2018.
+Hanya lagu yang terbit paling lambat 1930 DAN semua penulisnya (lirik dan musik) meninggal
+paling lambat 1955, atau yang tidak diketahui penulisnya, yang dipakai. Chordnya disederhanakan
+dan digeser ke nada dasar yang gampang; salah ketik di liriknya dibetulkan.
+
+public/gitar/lagu.js (46 lagu) ditulis sendiri dari lagu rakyat, lagu daerah tanpa nama pencipta,
+dan lagu yang penciptanya meninggal paling lambat 1955. Chord lagu daerah dicocokkan dengan
+https://github.com/Toni2411/Petik_musik.
+
+Lisensi OpenEWLD:
+
+MIT License
+
+Copyright (c) 2018 00sapo
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

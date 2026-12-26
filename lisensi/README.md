@@ -38,7 +38,7 @@ Teks lisensi ada di folder ini. Font Schibsted Grotesk, Lora, dan Poppins dimuat
 
 ## Lagu gitar di `gitar/lagu.js`
 
-Skip to My Lou, Amazing Grace, When the Saints Go Marching In, Silent Night, Auld Lang Syne, dan Twinkle, Twinkle, Little Star: lagu dan lirik domain publik. Chord dan letak katanya ditulis sendiri untuk aplikasi ini.
+219 lagu, semuanya domain publik. 46 ditulis sendiri, 173 dari OpenEWLD (MIT). Syarat pemilihan dan kreditnya di `gitar-lagu.txt`.
 
 ## Lagu biola di `biola/lagu/`
 
