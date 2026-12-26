@@ -1,5 +1,4 @@
 // The violin's start screen: every song hangs on one of four strings. G easy, D medium, A hard, E your own.
-import {TINGKAT} from './biola/tingkat.js';
 const $=i=>document.getElementById(i), el=(t,c,x)=>{const e=document.createElement(t); if(c)e.className=c; if(x!==undefined)e.textContent=x; return e};
 // scores the player opened, kept in this browser only
 export class Simpanan{
@@ -11,7 +10,7 @@ export class Simpanan{
 }
 // "Op. 9 No. 2" never breaks between a word and its number
 export const utuh=t=>t.replace(/\b(Op|No|K|BWV)(\.?) (?=\d)/g,'$1$2\u00a0');
-const NAMA=[...TINGKAT,'Punyamu'], cari=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+const NAMA=['Mudah','Sedang','Sulit','Punyamu'], cari=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 export class Rak{
   constructor({buka,hapus,tambah,busy}){ Object.assign(this,{buka,hapus,tambah,busy,lagu:[],milik:[],pus:[],lihat:null}); $('rq').oninput=()=>{this.lihat=null;this.draw()}; $('rak').onclick=e=>this.click(e) }
   get punya(){ return [...this.milik,...this.pus] }

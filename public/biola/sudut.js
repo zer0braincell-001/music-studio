@@ -7,4 +7,4 @@ const wall=(d,o={})=>({wall:true,o:v(-.02,.125,.055),d,x:v(.12,0,-1),speed:.13,g
 export const VIEWS={
  atas:{run:{tilt:.12},pos:v(.075,1.23,.62),at:v(.075,0,.070),up:v(0,1,0),land:{pos:v(.09,.64,.185),at:v(-.030,0,.185),fov:37,up:across,run:over()}},
  mata:{run:{tilt:.30,speed:.20},pos:v(.030,.30,.52),at:v(.022,.0,.020),fov:45,land:{pos:v(.115,.385,.215),at:v(-.034,0,.125),fov:35,up:across,run:over({speed:.075})}},
- samping:{title:.10,run:wall(up),light:{dir:v(.30,1,-.62),k:.95},pos:v(1.26,.70,-.25),at:v(.200,-.030,.235),fov:37,up,land:{pos:v(.98,.29,.21),at:v(.27,.03,.30),fov:36,up:up2,run:wall(up2,{o:v(-.01,.088,.095),gap:.046,wide:.037,speed:.15})}}};
+ samping:{title:.10,run:wall(up),light:{dir:v(.30,1,-.62),k:.95},pos:v(1.20,.60,-.20),at:v(.190,.010,.225),fov:35,up,land:{pos:v(1.10,.20,-.10),at:v(.215,-.006,.222),fov:29,up:up2,run:wall(up2,{o:v(-.01,.088,.095),gap:.046,wide:.037,speed:.15})}}};

@@ -32,11 +32,14 @@ function plate(H,sign,y0){ const T=[0,.12,.24,.36,.47,.57,.66,.735,.80,.85,.89,.
 function inset(mm){ return outline.map((p,i)=>{const n=outline.length,a=outline[(i+n-1)%n],b=outline[(i+1)%n]; const d=b.clone().sub(a).normalize(); return new V(p.x-d.y*mm,p.y+d.x*mm,0)}) }
 
 const V3=(x,y,z)=>new V(x,y,z);
+// height of a surface seen from above: its triangles sorted into 4 mm squares, so a lookup tries a handful instead of all of them
+export function heights(g,C=.004){ const p=g.attributes.position.array,id=g.index?g.index.array:Array.from({length:p.length/3},(_,i)=>i),T=new Map(),key=(i,k)=>i*4096+k; for(let t=0;t<id.length;t+=3){ const a=id[t]*3,b=id[t+1]*3,c=id[t+2]*3,x0=Math.floor(Math.min(p[a],p[b],p[c])/C)+999,x1=Math.floor(Math.max(p[a],p[b],p[c])/C)+999,z0=Math.floor(Math.min(p[a+2],p[b+2],p[c+2])/C)+999,z1=Math.floor(Math.max(p[a+2],p[b+2],p[c+2])/C)+999; for(let i=x0;i<=x1;i++)for(let k=z0;k<=z1;k++){const q=key(i,k);(T.get(q)??T.set(q,[]).get(q)).push(a,b,c)} }
+  return (x,z)=>{ const l=T.get(key(Math.floor(x/C)+999,Math.floor(z/C)+999)); let y=-1e9; if(l)for(let t=0;t<l.length;t+=3){ const a=l[t],b=l[t+1],c=l[t+2],ux=p[b]-p[a],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vz=p[c+2]-p[a+2],D=ux*vz-uz*vx; if(Math.abs(D)<1e-14)continue; const dx=x-p[a],dz=z-p[a+2],r=(dx*vz-dz*vx)/D,q=(ux*dz-uz*dx)/D; if(r<-1e-6||q<-1e-6||r+q>1+1e-6)continue; y=Math.max(y,p[a+1]+r*(p[b+1]-p[a+1])+q*(p[c+1]-p[a+1])) } return y>-1e8?y:0 } }
 export function violin(){ const parts=[]; const put=(name,g,mat,o={})=>{parts.push({name,g,mat,...o}); return g};
   const top=put('top',plate(15.2,1,0),'spruce'); put('back',plate(14,-1,-.0325),'maple');
   { const ins=inset(2.6), s=[]; for(const y of [-.0005,-.008,-.016,-.024,-.0325])s.push(ins.map(p=>V3(p.x/1e3,y,BZ+p.y/1e3))); put('ribs',loft(s,false),'maple',{double:true}) }
   // heights on the top plate, for everything that lies on it
-  const mesh=new THREE.Mesh(top,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})), rc=new THREE.Raycaster(); const H=(x,z)=>{rc.set(V3(x,.2,z),V3(0,-1,0)); return rc.intersectObject(mesh)[0]?.point.y??0};
+  const H=heights(top);
   // purfling
   { const strip=(a,b,up)=>{const A=inset(a),B=inset(b),n=A.length,pos=[],id=[]; A.forEach((p,i)=>{for(const q of [p,B[i]]){const x=q.x/1e3,z=BZ+q.y/1e3; pos.push(x,H(x,z)+up,z)}}); for(let i=0;i<n;i++){const p=i*2,q=((i+1)%n)*2; id.push(p,p+1,q,q,p+1,q+1)} const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(id); g.computeVertexNormals(); return g}; put('purfling',strip(4.0,5.0,.00016),'ink',{double:true,noshadow:true}) }
   // f holes: a stroke of changing width with a round eye at each end, laid on the plate

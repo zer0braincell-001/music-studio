@@ -1,0 +1,26 @@
+#(define tap-n 0)
+#(define tap-port (open-output-file (or (getenv "TAP") "/tmp/ly/out.tsv")))
+#(define (tap-str x) (cond ((string? x) x) ((markup? x) (markup->string x)) (else "")))
+#(define (tap-staff ctx) (let ((s (ly:context-find ctx 'Staff))) (or s (ly:context-find ctx 'Score))))
+#(define (tap-eng ctx)
+  (let ((notes '()) (slur #f) (arts '()) (sid 0))
+    (make-engraver
+     (listeners
+      ((note-event e ev) (set! notes (cons ev notes)))
+      ((slur-event e ev) (set! slur (cons (ly:event-property ev 'span-direction) (or slur '()))))
+      ((articulation-event e ev) (set! arts (cons (ly:event-property ev 'articulation-type) arts))))
+     ((stop-translation-timestep e)
+      (if (or (pair? notes) slur)
+        (let* ((st (tap-staff ctx)) (sc (ly:context-find ctx 'Score)) (m (ly:context-current-moment ctx)) (tr (ly:context-property st 'instrumentTransposition #f)))
+         (if (null? notes) (format tap-port "S\t~a\t~a\t~a\t~a\n" (ly:context-id st) (object-address st) (ly:moment-main m) slur))
+         (for-each (lambda (ev)
+          (let* ((p (ly:event-property ev 'pitch)) (d (ly:event-property ev 'duration)) (ar (ly:event-property ev 'articulations '()))
+                 (tie (any (lambda (a) (memq 'tie-event (ly:event-property a 'class))) ar)) (tw (ly:context-property sc 'tempoWholesPerMinute #f)))
+           (if (ly:pitch? p)
+            (format tap-port "N\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\n"
+              (object-address sc) (object-address st) (ly:context-id st) (string-map (lambda (c) (if (memv c '(#\newline #\tab)) #\space c)) (tap-str (ly:context-property st 'instrumentName ""))) (ly:context-id ctx)
+              (ly:moment-main m) (ly:moment-grace m) (ly:moment-main (ly:duration-length d)) (+ 60 (ly:pitch-semitones (if (ly:pitch? tr) (ly:pitch-transpose p tr) p))) (if tie 1 0) (or slur '-) arts (if tw (ly:moment-main tw) '-)
+              (ly:context-property ctx 'timeSignatureFraction '(4 . 4)) (apply + (map (lambda (k) (* 2 (cdr k))) (ly:context-property st 'keyAlterations '())))))))
+          notes)))
+      (set! notes '()) (set! slur #f) (set! arts '())))))
+\layout { \context { \Voice \consists #tap-eng } }

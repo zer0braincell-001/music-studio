@@ -1,0 +1,69 @@
+Lagu biola di public/biola/lagu
+Not, slur, birama, dan nada dasarnya dibaca dari partitur di bawah ini oleh alat/biola-lagu. Hanya bagian biolanya yang diambil, istirahat panjang dipendekkan, dan temponya ditentukan sendiri.
+Berkas yang asalnya CC BY-SA tetap berlisensi CC BY-SA.
+Mutopia Project: https://www.mutopiaproject.org
+OpenScore String Quartets: https://github.com/OpenScore/StringQuartets (salinan https://musescore.com/openscore-string-quartets)
+
+Air on the G String | Johann Sebastian Bach | Mutopia Project (jeff covey) | CC BY-SA 4.0
+Partita No. 2, Allemande | Johann Sebastian Bach | Mutopia Project (Hajo Dezelski) | CC BY-SA 4.0
+American Quartet, Finale | Antonín Dvořák | OpenScore String Quartets | CC0
+American Quartet, Lento | Antonín Dvořák | OpenScore String Quartets | CC0
+Andante cantabile | Pyotr Tchaikovsky | OpenScore String Quartets | CC0
+Anitra's Dance | Edvard Grieg | Mutopia Project (Deborah Lowrey) | CC0
+Åse's Death | Edvard Grieg | Mutopia Project (Deborah Lowrey) | CC0
+Ave Maria | Bach dan Gounod | Mutopia Project (Yann Leprince) | CC0
+Violin Concerto in E, bagian 1 | Johann Sebastian Bach | Mutopia Project (David Chan) | CC0
+Violin Concerto in E, bagian 3 | Johann Sebastian Bach | Mutopia Project (David Chan) | CC0
+Partita No. 3, Bourrée | Johann Sebastian Bach | Mutopia Project (Hajo Dezelski) | CC BY-SA 4.0
+Violin Concerto, Canzonetta | Pyotr Tchaikovsky | Mutopia Project (Will Oram) | CC0
+Partita No. 2, Chaconne | Johann Sebastian Bach | Mutopia Project (Hajo Dezelski) | CC BY-SA 4.0
+Christmas Concerto, Pastorale | Arcangelo Corelli | Mutopia Project (Ian Bailey-Mortimer) | CC0
+Winter, bagian 1 | Antonio Vivaldi | Mutopia Project | CC BY-SA 4.0
+Winter, bagian 2 (Largo) | Antonio Vivaldi | Mutopia Project | CC BY-SA 4.0
+Winter, bagian 3 | Antonio Vivaldi | Mutopia Project | CC BY-SA 4.0
+Emperor Quartet, Menuetto | Joseph Haydn | OpenScore String Quartets | CC0
+Emperor Quartet, tema | Joseph Haydn | OpenScore String Quartets | CC0
+Concerto for Two Violins, bagian 1 | Johann Sebastian Bach | Mutopia Project (David Chan) | CC0
+Concerto for Two Violins, bagian 2 | Johann Sebastian Bach | Mutopia Project (David Chan) | CC0
+Concerto for Two Violins, bagian 3 | Johann Sebastian Bach | Mutopia Project (David Chan) | CC0
+Gavotte | Giovanni Battista Martini | Mutopia Project (Fabien Mirloup) | CC BY-SA 4.0
+Partita No. 3, Gavotte en Rondeau | Johann Sebastian Bach | Mutopia Project (Hajo Dezelski) | CC BY-SA 4.0
+Partita No. 2, Gigue | Johann Sebastian Bach | Mutopia Project (Benjamin D. Esham) | CC BY-SA 4.0
+Partita No. 3, Gigue | Johann Sebastian Bach | Mutopia Project (Hajo Dezelski) | CC BY-SA 4.0
+Greensleeves to a Ground | Lagu rakyat Inggris | Mutopia Project (Allen Garvin) | CC0
+Autumn, bagian 1 | Antonio Vivaldi | Mutopia Project | CC BY-SA 4.0
+Autumn, bagian 2 | Antonio Vivaldi | Mutopia Project | CC BY-SA 4.0
+Autumn, bagian 3 | Antonio Vivaldi | Mutopia Project | CC BY-SA 4.0
+Halling | Lagu rakyat Norwegia | Mutopia Project (Helge Hafting) | CC BY-SA 4.0
+Canon in D, biola 1 | Johann Pachelbel | Mutopia Project (Michael Fischer v. Mollard) | CC BY 4.0
+Lark Quartet, Adagio | Joseph Haydn | OpenScore String Quartets | CC0
+Lark Quartet, bagian 1 | Joseph Haydn | OpenScore String Quartets | CC0
+Romanze Op. 7 | Ferdinand Laub | Mutopia Project (Felix Janda) | CC0
+Partita No. 3, Menuet | Johann Sebastian Bach | Mutopia Project (Hajo Dezelski) | CC BY-SA 4.0
+Eine kleine Nachtmusik, bagian 1 | W. A. Mozart | Mutopia Project (Mike Blackstock) | CC0
+Eine kleine Nachtmusik, Romanze | W. A. Mozart | Mutopia Project (Mike Blackstock) | CC0
+Eine kleine Nachtmusik, Menuetto | W. A. Mozart | Mutopia Project (Mike Blackstock) | CC0
+Notturno | Alexander Borodin | OpenScore String Quartets | CC0
+Summer, bagian 1 | Antonio Vivaldi | Mutopia Project | CC BY-SA 4.0
+Summer, bagian 2 | Antonio Vivaldi | Mutopia Project | CC BY-SA 4.0
+Summer, bagian 3 (Presto) | Antonio Vivaldi | Mutopia Project | CC BY-SA 4.0
+Partita No. 3, Preludio | Johann Sebastian Bach | Mutopia Project (Hajo Dezelski) | CC BY-SA 4.0
+Sonata No. 1, Presto | Johann Sebastian Bach | Mutopia Project (Hajo Dezelski) | CC BY-SA 4.0
+Red Apple Rag | Lagu rakyat | Mutopia Project (Taj Morton) | CC0
+Concerto in B minor Op. 35, bagian 1 | Oskar Rieding | Mutopia Project (Michael Fischer v. Mollard) | CC BY 4.0
+Concerto in B minor Op. 35, bagian 2 | Oskar Rieding | Mutopia Project (Michael Fischer v. Mollard) | CC BY 4.0
+Concerto in B minor Op. 35, bagian 3 | Oskar Rieding | Mutopia Project (Michael Fischer v. Mollard) | CC BY 4.0
+Romance in F Op. 50 | Ludwig van Beethoven | Mutopia Project (Stelios Samelis) | CC0
+Romance in G Op. 40 | Ludwig van Beethoven | Mutopia Project (Stelios Samelis) | CC0
+Romantic Pieces No. 1 | Antonín Dvořák | Mutopia Project (Felix Janda) | CC0
+Romantic Pieces No. 3 | Antonín Dvořák | Mutopia Project (Felix Janda) | CC0
+Romantic Pieces No. 4 | Antonín Dvořák | Mutopia Project (Felix Janda) | CC0
+Partita No. 2, Sarabande | Johann Sebastian Bach | Mutopia Project (Benjamin D. Esham) | CC BY-SA 4.0
+Spring, bagian 1 | Antonio Vivaldi | Mutopia Project | CC BY-SA 4.0
+Spring, bagian 2 | Antonio Vivaldi | Mutopia Project | CC BY-SA 4.0
+Spring, bagian 3 | Antonio Vivaldi | Mutopia Project | CC BY-SA 4.0
+Etude Op. 32 No. 1 | Hans Sitt | Mutopia Project (Erasmo Fernandes) | CC BY-SA 4.0
+Etude Op. 32 No. 2 | Hans Sitt | Mutopia Project (Erasmo Fernandes) | CC BY-SA 4.0
+Etude Op. 32 No. 3 | Hans Sitt | Mutopia Project (Erasmo Fernandes) | CC BY-SA 4.0
+Etude Op. 32 No. 5 | Hans Sitt | Mutopia Project (Erasmo Fernandes) | CC BY-SA 4.0
+Soldier's Joy | Lagu rakyat | Mutopia Project (Taj Morton) | CC0
