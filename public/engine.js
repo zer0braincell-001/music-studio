@@ -28,7 +28,7 @@ function noiseTex(n,seed,cells,oct){ // tileable RGBA fbm
 export const KAMERA={
  atas:[{at:[0,0,.016],dari:[0,.905,.425],jauh:1.13,fov:25,lihat:.62},{at:[0,0,-.115],dari:[0,.905,.425],jauh:1.56,fov:37,lihat:1.35}],
  mata:[{at:[0,.015,.030],dari:[0,.74,.68],jauh:1.02,fov:30,lihat:1.3},{at:[0,.02,-.150],dari:[0,.70,.72],jauh:1.42,fov:43,lihat:1.9}],
- samping:[{at:[-.02,.02,.090],dari:[.70,.50,.52],jauh:.76,fov:35,lihat:1.4},{at:[-.06,.02,.020],dari:[.52,.66,.54],jauh:1.24,fov:45,lihat:1.9}]};
+ samping:[{at:[.05,.02,.090],dari:[.70,.50,.52],jauh:.74,fov:35,lihat:1.4},{at:[-.06,.02,.020],dari:[.52,.66,.54],jauh:1.24,fov:45,lihat:1.9}]};
 export class Engine{
  constructor(canvas,W,H,handData,notes,opt){ Object.assign(this,{W,H,opt}); const r=this.r=new THREE.WebGLRenderer({canvas,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'}); r.setPixelRatio(1); r.setSize(W,H,false); r.autoClear=true; r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap; r.toneMapping=THREE.NoToneMapping;
   this.solver={R:new Hand(handData),L:new Hand(handData)}; this.hd=handData;
@@ -77,11 +77,13 @@ export class Engine{
   const bg=new RoundedBoxGeometry(.0125,.02,.097,3,.002); {const a=bg.attributes.position; for(let q=0;q<a.count;q++)if(a.getY(q)>0){a.setX(q,a.getX(q)*.78);if(a.getZ(q)>.03)a.setZ(q,a.getZ(q)-.006)} bg.computeVertexNormals(); bg.translate(0,.003,.047)}
   for(let m=21;m<=108;m++){const b=isBlack(m); const mat=cine?new THREE.MeshPhysicalMaterial(b?{color:0x0b0b0c,roughness:.28,clearcoat:.6,clearcoatRoughness:.2}:{color:L.white,roughness:.24,clearcoat:.7,clearcoatRoughness:.1}):wm(b?L.black:L.white,{c2:L.R,ns:b?60:34}); const o=add(b?bg:wg,mat); o.position.x=keyX(m); S.keys.push({m,o,b})}
   const board=(w,h,d,y,z,col,rough)=>{const g=new RoundedBoxGeometry(w,h,d,3,.003); g.translate(0,y,z); return add(g,cine?new THREE.MeshPhysicalMaterial({color:col,roughness:rough,clearcoat:rough<.5?1:0,clearcoatRoughness:.06}):wm(col,{ns:16,mode:3,c2:0xffffff}))};
-  board(2.4,.012,.009,.0,-.006,L.felt,1); board(2.4,.062,.026,-.055,.1665,cine?0x050505:L.wood,.1);
-  for(const e of [-1,1]){ const x0=e<0?keyX(21)-KW/2:keyX(108)+KW/2, w=1.2-Math.abs(x0); const o=board(w,.10,.166,-.030,.0725,cine?0x050505:L.wood,.1); o.position.x=x0+e*w/2 } // the blocks at both ends of the keyboard
+  // the piano ends a few centimetres past its outer keys, on both sides, and so does the runway of the notes
+  const PIPI=.055, kiri=keyX(21)-KW/2, kanan=keyX(108)+KW/2, lebar=kanan-kiri+2*PIPI, tengah=(kiri+kanan)/2;
+  board(kanan-kiri,.012,.009,.0,-.006,L.felt,1).position.x=tengah; board(lebar,.062,.026,-.055,.1665,cine?0x050505:L.wood,.1).position.x=tengah;
+  for(const x of [kiri-PIPI/2,kanan+PIPI/2])board(PIPI-.001,.104,.1665,-.032,.0725,cine?0x050505:L.wood,.1).position.x=x; // the cheeks
   // note runway behind the keys, floor below
-  this.dir=new V(0,.06,-1).normalize(); const rw=new THREE.PlaneGeometry(2.6,2.6); rw.rotateX(-Math.PI/2); rw.translate(0,0,-1.3-.011); rw.applyMatrix4(new M4().makeRotationX(.0599)); rw.translate(0,-.004,0);
-  const fl=new THREE.PlaneGeometry(2.6,1.2); fl.rotateX(-Math.PI/2); fl.translate(0,-.084,.77);
+  this.dir=new V(0,.06,-1).normalize(); const rw=new THREE.PlaneGeometry(lebar,2.6); rw.rotateX(-Math.PI/2); rw.translate(tengah,0,-1.3-.011); rw.applyMatrix4(new M4().makeRotationX(.0599)); rw.translate(0,-.004,0);
+  const fl=new THREE.PlaneGeometry(8,8); fl.rotateX(-Math.PI/2); fl.translate(0,-.084,-1.6);
   if(cine){ const mR=new THREE.MeshPhysicalMaterial({color:new C(L.bg).multiplyScalar(.45),roughness:.45,clearcoat:.6,clearcoatRoughness:.25,envMapIntensity:.18}); const U=S.rw={hits:{value:Array.from({length:14},()=>new THREE.Vector4(0,-9,0,0))},hc:{value:Array.from({length:14},()=>new C())},scroll:{value:0},act:{value:new THREE.Vector2()}}; mR.onBeforeCompile=s=>{Object.assign(s.uniforms,U); s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;'); s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform vec4 hits[14];uniform vec3 hc[14];uniform float scroll;').replace('#include <emissivemap_fragment>',`
      {float oct=abs(fract(vW.x/${(7*KW).toFixed(5)}+.5)-.5)*${(7*KW).toFixed(5)};float fade=exp(vW.z*2.2);totalEmissiveRadiance+=vec3(.05,.055,.07)*(1.-smoothstep(.0003,.0011,oct))*fade;
       for(int i=0;i<14;i++){float a=hits[i].y;if(a<0.||a>1.4)continue;float dx=vW.x-hits[i].x,dz=-vW.z-.008;float g=exp(-dx*dx/(.00022+.0010*a))*exp(-dz/(.05+.10*min(a,.5)))*exp(-a*3.2)*hits[i].z;float g2=exp(-(dx*dx+dz*dz)/.0045)*exp(-a*4.)*hits[i].z;totalEmissiveRadiance+=hc[i]*(g*1.1+g2*.35);}}`)}; add(rw,mR,false); add(fl,new THREE.MeshStandardMaterial({color:new C(L.bg).multiplyScalar(.6),roughness:.9}),false).receiveShadow=false }
@@ -142,7 +144,7 @@ export class Engine{
     float bgk=step(.978,id);float edge=mix(e2*.62+e1*.35,e2*.18,bgk);den=mix(.95,den,.85);den+=(lo.g-.5)*.55+(pn.b-.5)*.40+(paper-.5)*.34;den+=edge*1.0;float fl=bgk>.5?.55:1.;den+=(1.-t1)*.46*fl*(1.+.9*(q1))+(1.-t2)*.46*fl*(1.+.9*q2);
     float lum=dot(col,vec3(.333));float pale=smoothstep(.76,.90,lum);vec3 ab=-log(clamp(col,.02,.985));vec3 im=exp(-ab*clamp(den,.05,3.)-max(den-.95,0.)*sc*max(pale,.12)*1.25);vec3 white=vec3(.984,.969,.925);
     float gap=smoothstep(.36,.62,e1+(pn.g-.5)*.75)*(1.-bgk);im=mix(im,white,gap*.62);
-    vec2 fp=fc+(vec2(pn.g,lo.b)-.5)*9.*U;vec2 up=fp/R;float ip=texture(B,up).a,zp=lz(up),pl=0.;for(int i=0;i<4;i++){float an=float(i)*1.5708+.4;vec2 d=vec2(cos(an),sin(an))/R*U*1.15;pl+=(abs(texture(B,up+d).a-ip)>.0015||abs(lz(up+d)-zp)>.0065)?1.:0.;}pl=min(pl/2.,1.)*(.25+.75*smoothstep(.40,.62,pf.g))*(1.-.75*bgk);im=mix(im,vec3(.23,.19,.25),pl*.78);
+    vec2 fp=fc+(vec2(pn.g,lo.b)-.5)*9.*U;vec2 up=fp/R;float ip=texture(B,up).a,zp=lz(up),pl=0.;for(int i=0;i<4;i++){float an=float(i)*1.5708+.4;vec2 d=vec2(cos(an),sin(an))/R*U*1.15;pl+=(abs(texture(B,up+d).a-ip)>.0015||abs(lz(up+d)-zp)>.0065*(1.+bgk*6.*max(0.,abs(zp)-.9)))?1.:0.;}pl=min(pl/2.,1.)*(.25+.75*smoothstep(.40,.62,pf.g))*(1.-.75*bgk);im=mix(im,vec3(.23,.19,.25),pl*.78);
     vec2 bd=min(fc,R-fc);float b=min(bd.x,bd.y)/U+(texture(N,fc/(1100.*U)).r-.5)*70.+(pn.g-.5)*9.;float bm=smoothstep(36.,41.,b);im*=1.-.13*exp(-abs(b-44.)/5.)*bm*bord;im=mix(im,mix(white,im,bm),bord);
     vec2 tu=(v-tr.xy)/tr.zw;if(tu.x>0.&&tu.x<1.&&tu.y>0.&&tu.y<1.){float ha=0.;for(int i=0;i<8;i++){float an=float(i)*.785;ha+=texture(Ti,tu+vec2(cos(an),sin(an))*vec2(7.,21.)/1080.).a;}im=mix(im,white,min(ha/8.*1.4,1.)*.62*ta);vec4 s=texture(Ti,tu);im=mix(im,s.rgb*(.92+.3*(pn.b-.5)),s.a*ta*(.80+.4*(pn.g-.3)));}
     im*=.93+.14*(paper-.0);im*=.985;o=vec4(im,1.);}`,{A:G.textures[0],B:G.textures[1],D:G.depthTexture,S:L3.texture,N:this.nt,Ti:S.title,R:new THREE.Vector2(W,H),P:new THREE.Vector4(p[0],p[5],p[10],p[14]),ta:ss(.1,.8,t)*(1-ss(4.2,5.2,t)),sc:new V(...(S.L.hand==='bone'?[.17,.17,.12]:[.20,.17,.10])),tr:this.tr(.735,S),bord:this.opt.border?1:0}),null) }
