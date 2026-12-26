@@ -35,18 +35,18 @@ export function createApi({store,googleKeys,env}){
     const me=await who(q); if(!me)return json({error:'masuk'},401); const mine=folder(me.sub), key=new URL(q.url).searchParams.get('key');
     if(key!==null&&!KEY.test(key))return json({error:'kunci'},400);
     if(q.method==='GET'&&key){ const f=await store.get(mine+key); return f?new Response(f,{headers:{'content-type':'application/octet-stream','x-content-type-options':'nosniff','content-disposition':'attachment','cache-control':'private, max-age=86400'}}):json({error:'hilang'},404) }
-    if(q.method==='GET'){ const songs=(await store.list(mine)).flatMap(b=>{const k=b.pathname.slice(mine.length); if(!KEY.test(k))return []; try{const m=JSON.parse(Buffer.from(k.slice(25,k.lastIndexOf('.')),'base64url')); return [{key:k,title:String(m.t||''),by:String(m.b||''),at:+new Date(b.uploadedAt)}]}catch{return []}}); return json({songs}) }
+    if(q.method==='GET'){ const songs=(await store.list(mine)).flatMap(b=>{const k=b.pathname.slice(mine.length); if(!KEY.test(k))return []; try{const m=JSON.parse(Buffer.from(k.slice(25,k.lastIndexOf('.')),'base64url')); return [{key:k,title:String(m.t||''),by:String(m.b||''),alat:m.a==='biola'?'biola':'piano',at:+new Date(b.uploadedAt)}]}catch{return []}}); return json({songs}) }
     if(!own(q))return json({error:'asal'},403);
     if(q.method==='DELETE'&&key){ await store.del(mine+key); return json({ok:true}) }
     if(q.method!=='POST')return json({error:'metode'},405);
     if(+q.headers.get('content-length')>MAX)return json({error:'besar'},413);
     let m; try{m=JSON.parse(Buffer.from(q.headers.get('x-lagu')||'','base64url'))}catch{} const ext=m?.x, body=Buffer.from(await q.arrayBuffer());
     if(body.length>MAX)return json({error:'besar'},413); if(!Object.hasOwn(EXT,ext||'')||!body.subarray(0,4).toString('latin1').startsWith(EXT[ext]))return json({error:'format'},415);
-    const title=cut(m.t,240)||'Tanpa judul', by=cut(m.b,140), k=createHash('sha256').update(body).digest('hex').slice(0,24)+'/'+Buffer.from(JSON.stringify({t:title,b:by})).toString('base64url')+'.'+ext;
+    const title=cut(m.t,240)||'Tanpa judul', by=cut(m.b,140), biola=m.a==='biola', k=createHash('sha256').update(body).update(biola?'|biola':'').digest('hex').slice(0,24)+'/'+Buffer.from(JSON.stringify(biola?{t:title,b:by,a:'biola'}:{t:title,b:by})).toString('base64url')+'.'+ext; // piano and violin each have their own shelf; a song saved before there was a violin belongs to the piano
     await store.put(mine+k,body);
     // same content under a new title replaces the old entry
     for(const b of await store.list(mine+k.slice(0,25)))if(b.pathname!==mine+k)await store.del(b.pathname);
-    return json({song:{key:k,title,by,at:Date.now()}},201) }
+    return json({song:{key:k,title,by,alat:biola?'biola':'piano',at:Date.now()}},201) }
 
   const safe=f=>async q=>{try{return await f(q)}catch(e){console.error(e?.name,e?.message);return json({error:'server'},500)}};
   return {session:safe(session),library:safe(library)} }
