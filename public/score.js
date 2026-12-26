@@ -74,9 +74,13 @@ export function readXml(text){ const x=new DOMParser().parseFromString(text,'app
   const staves=new Set(seq.map(n=>n.st)).size; const H=n=>staves>1?(n.st===1?'R':'L'):parts.length>1?(n.pi===0?'R':'L'):undefined;
   const r=finish(out.map(n=>({part:n.pi+':'+n.st,m:n.m,on:sec(n.q)-(n.g?.07:0),off:sec(n.e),vel:n.vel,hand:H(n),fx:n.f||undefined}))); const pn=id=>x.querySelector(`part-list > score-part[id="${CSS.escape(id)}"] > part-name`)?.textContent||''; r.lines={xml:true,names:Object.fromEntries(parts.flatMap((p,i)=>[1,2,3,4,5,6].map(k=>[i+':'+k,pn(p.getAttribute('id')||'')])))}; r.xml=text; r.title=x.querySelector('work-title')?.textContent.trim()||x.querySelector('movement-title')?.textContent.trim(); r.by=x.querySelector('creator[type=composer]')?.textContent.trim(); return r }
 
-export async function unzipXml(buf){ const d=new DataView(buf),dec=new TextDecoder(); let e=buf.byteLength-22; while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--; if(e<0)throw Error('File .mxl rusak.'); let p=d.getUint32(e+16,true); const F={};
+async function openZip(buf){ const d=new DataView(buf),dec=new TextDecoder(); let e=buf.byteLength-22; while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--; if(e<0)throw Error('File zip ini rusak.'); let p=d.getUint32(e+16,true); const F={};
   for(let i=0,n=d.getUint16(e+10,true);i<n;i++){const me=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true),lo=d.getUint32(p+42,true); F[dec.decode(new Uint8Array(buf,p+46,nl))]={me,cs,lo}; p+=46+nl+xl+cl}
-  const get=async n=>{const f=F[n],o=f.lo+30+d.getUint16(f.lo+26,true)+d.getUint16(f.lo+28,true),b=new Uint8Array(buf,o,f.cs); return f.me?await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():dec.decode(b)};
+  const raw=async n=>{const f=F[n],o=f.lo+30+d.getUint16(f.lo+26,true)+d.getUint16(f.lo+28,true),b=new Uint8Array(buf,o,f.cs); return f.me?new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()):b.slice()};
+  return {F,raw,get:async n=>dec.decode(await raw(n))} }
+// the scores inside a zip of many files
+export async function unzipAll(buf){ const {F,raw}=await openZip(buf), l=Object.keys(F).filter(n=>/\.(midi?|kar|musicxml|xml|mxl)$/i.test(n)&&!/(^|\/)(\.|__MACOSX)/.test(n)).slice(0,500); const out=[]; for(const n of l)out.push(new File([await raw(n)],n.split('/').pop())); return out }
+export async function unzipXml(buf){ const {F,get}=await openZip(buf);
   let n; if(F['META-INF/container.xml'])n=/full-path="([^"]+)"/.exec(await get('META-INF/container.xml'))?.[1]; n=F[n]?n:Object.keys(F).find(k=>/\.(xml|musicxml)$/i.test(k)&&!/^META/.test(k)); if(!n)throw Error('Tidak ada partitur di dalam file .mxl ini.'); return get(n) }
 
 // Engraved scores have no touch: add dynamics, voicing and tiny timing differences when the file is flat

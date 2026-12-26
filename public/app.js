@@ -1,6 +1,6 @@
 import {Engine,LOOKS,tint} from './engine.js';
 import {NAMES} from './motion.js';
-import {readMidi,readXml,unzipXml,express,ring,playable,players,roll,finish,who} from './score.js';
+import {readMidi,readXml,unzipXml,unzipAll,express,ring,playable,players,roll,finish,who} from './score.js';
 import {writeScore,writeMidi} from './skor.js';
 import {asset,assetText,assetModule} from './aset.js';
 import {decode,listen,stop as unload,tidy} from './dengar.js';
@@ -42,14 +42,15 @@ function reopen(){ const was=playing; stop(); open({...cur,raw:cur.base.map(n=>(
 $('pl').onclick=e=>{ const v=+e.target.dataset.v; if(!v||busy||!cur||(v===2)===cur.duet)return; mem.set('pemain-'+cur.key,v); reopen() };
 const isAudio=f=>{const x=f.name.split('.').pop().toLowerCase(); return /^(mp3|wav|m4a|aac|ogg|opus|flac|webm|mp4|mov)$/.test(x)||/^audio\//.test(f.type)&&!/^(mid|midi|kar)$/.test(x)};
 async function readFile(f){ if(f.size>20e6)throw Error('File terlalu besar untuk sebuah partitur.'); const n=f.name,x=n.split('.').pop().toLowerCase(); let r; if(/^(mid|midi|kar)$/.test(x))r=readMidi(await f.arrayBuffer()); else if(x==='mxl')r=readXml(await unzipXml(await f.arrayBuffer())); else if(/^(musicxml|xml)$/.test(x))r=readXml(await f.text()); else throw Error(/^(pdf|png|jpe?g|webp|heic)$/.test(x)?'Foto dan PDF belum bisa dibaca. Ubah dulu ke MusicXML, misalnya lewat MuseScore atau Audiveris.':/^msc[zx]$/.test(x)?'File MuseScore belum bisa dibaca langsung. Buka di MuseScore, lalu ekspor ke MusicXML.':'Format ini belum didukung. Pakai rekaman audio, .mid, .musicxml, atau .mxl.');
-  return {r,title:r.title||n.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),by:r.by||''} }
+  // a MIDI file has no composer, but its name often does: "Chopin - Nocturne.mid"
+  const nm=n.replace(/\.[^.]+$/,'').replace(/_+/g,' ').trim(), cut=/^(\S.{0,40}?) - (.+)$/.exec(nm); return {r,title:r.title||(cut?cut[2]:nm.replace(/-+/g,' ')),by:r.by||(!r.title&&cut?cut[1]:'')} }
 async function openFile(f,saved){ if(hearing)return; await booted; fail(''); try{ if(isAudio(f))return hear(f); const {r,title,by}=await readFile(f);
     open({key:saved?'l-'+saved.key.slice(0,24):'f-'+f.name+'-'+f.size,file:f.name,src:saved?null:f,saved:!!saved,title:saved?.title||title,by:saved?saved.by:by,raw:r.notes,pedal:r.pedal,how:r.how,meta:r.meta,lines:r.lines,xml:r.xml}); home(false); play(); if(cur.duet&&!r.lines?.xml)toast('Terbaca sebagai duet. Kalau ini untuk satu orang, ubah di bagian Pemain.'); else if(r.how==='split')toast('File ini satu jalur, jadi pembagian tangan kiri dan kanannya kutebak.') }catch(e){if(saved)throw e; fail(e.message||'File ini tidak bisa dibaca.')} }
-const lib=new Library({read:readFile,open:openFile,busy:()=>busy||!!hearing});
+const lib=new Library({read:readFile,unzip:unzipAll,open:openFile,busy:()=>busy||!!hearing});
 function libRow(){ $('slr').hidden=!lib.email||!cur||!!cur.lic; const d=!!cur?.saved; $('sl').disabled=d; $('sl').textContent=d?'Tersimpan':'Simpan' }
 $('sl').onclick=async()=>{ const s=cur; if(!s||s.saved)return; $('sl').disabled=true; try{ const f=s.src||new File([writeMidi(s.raw,s.pedal,$('title').value)],($('title').value||'Lagu')+'.mid'), t=$('title').value.trim(), y=$('by').value.trim(); await lib.put(f,{title:t,by:y}); s.saved=true; toast(`${t||'Lagu ini'} tersimpan di library.`) }catch(e){ toast('Belum tersimpan: '+(e.message||'coba lagi')+'.',true) } libRow() };
 // several files at once go to the library, one file is opened
-const dropped=l=>{ const f=[...l]; if(!f.length||busy)return; if(f.length>1&&lib.on){ if(!lib.email){home(true);fail('Masuk ke library dulu untuk menyimpan beberapa file sekaligus.');return} home(true); fail(''); lib.add(f); return } openFile(f[0]) };
+const dropped=l=>{ const f=[...l]; if(!f.length||busy)return; if((f.length>1||/\.zip$/i.test(f[0].name))&&lib.on){ if(!lib.email){home(true);fail('Masuk ke library dulu untuk menyimpan beberapa file sekaligus.');return} home(true); fail(''); lib.add(f); return } openFile(f[0]) };
 
 // ---- recording -> notes ----
 let hearing=null;
