@@ -16,6 +16,8 @@ Rekaman ke animasi dan partitur, main live lewat MIDI, partitur/MIDI/MusicXML ke
 
 Tampilan (dipilih pengguna dari enam mockup): dua mode, semua di `tema.css`. Terang = buku sketsa cat air. Gelap = alat musiknya sendiri: pernis dan beludru untuk biola, lak hitam untuk piano. `<html data-mode data-alat data-gaya data-sudut data-tab>` diatur `tema()` di `app.js`. Bawaannya `auto`: gaya cat air membuka terang, sinematik membuka gelap; tombol bulan/matahari menguncinya. Kuning berarti sedang aktif, di dua mode. Gambar latar di `tema/`. Tata letak menyempit di 1240, 900, dan 620 px.
 
+Logo: bentuknya ditulis sekali di `<symbol id="logo">` di `index.html`, batangnya ikut `currentColor`. Setelah mengubahnya jalankan `node alat/logo.mjs` untuk membuat ulang `ikon.svg` (tab browser) dan `ikon-180.png` (layar utama iPhone). Di layar sempit hanya lambangnya yang tampil.
+
 Kode sengaja padat, tanpa langkah build untuk situsnya. Teks antarmuka bahasa Indonesia sehari-hari.
 
 ## Cara mengecek

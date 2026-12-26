@@ -244,7 +244,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 :root:not([data-mode=gelap]) [data-tangan=bone] #g-senar:not(.semua)::before{background-image:url(tema/leher-cat-tulang.webp)}[data-mode=gelap] [data-tangan=bone] #g-senar:not(.semua)::before{background-image:url(tema/leher-sine-tulang.webp)}
 
 /* ---- the three start screens are one ---- The start of the guitar takes the measures of the start of the violin, so nothing in the header moves from tab to tab. */
-#home,#gitar{scrollbar-gutter:stable}#merek,#g-merek{justify-self:start}
+#home,#gitar{scrollbar-gutter:stable}#merek,#g-merek{justify-self:start;white-space:nowrap}.logo{width:1.15em;height:1.15em;margin:-.2em .32em -.2em 0;vertical-align:-.1em}[data-mode=gelap] .logo{color:#fff0d8}@media(max-width:620px){.logo{width:1.4em;height:1.4em;margin:-.3em 0}.logo+span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
 @media(min-width:901px) and (max-width:1500px){#hk,[data-hal=awal] #g-kan{gap:12px!important}#hc,#g-lanjut,#lbuka{font-size:.92em;padding-inline:4px!important}}
 @media(min-width:901px){#hh,[data-hal=awal] #g-atas{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}#hk,[data-hal=awal] #g-kan{min-width:0;max-width:100%}#hc,#g-lanjut{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 #gitar[data-hal=awal]{padding:0;gap:0}[data-hal=awal] #g-atas{gap:16px;padding:14px clamp(18px,4.4vw,64px) 0}[data-mode=gelap] [data-hal=awal] #g-atas{padding-top:32px}#g-hi{padding:18px clamp(18px,4.4vw,64px) 0}[data-hal=awal] #g-kan{gap:20px}
