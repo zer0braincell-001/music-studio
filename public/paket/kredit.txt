@@ -1,0 +1,52 @@
+Semua partitur berasal dari Mutopia Project (www.mutopiaproject.org), dirender ulang ke MIDI.
+Tempo beberapa lagu disesuaikan. Duet Diabelli diatur supaya tiap tangan punya jalur sendiri.
+Lagu CC BY dan CC BY-SA: cantumkan nama penyuntingnya saat videonya diunggah.
+
+Bach - Invention No. 1 | jeff covey | CC BY-SA 4.0
+Bach - Invention No. 13 | Allen Garvin | CC0
+Bach - Invention No. 8 | Allen Garvin | CC0
+Bach - Menuet in G BWV Anh. 114 | Allen Garvin | CC0
+Beethoven - Sonata Moonlight, bagian 1 | Stewart Holmes | CC BY-SA 2.5
+Beethoven - Sonata Moonlight, bagian 3 | Stewart Holmes | CC BY-SA 4.0
+Brahms - Intermezzo Op. 118 No. 2 | Aron Fay | CC0
+Brahms - Waltz Op. 39 No. 15 | Brian D. Rude | CC0
+Chopin - Fantaisie-Impromptu Op. 66 | Guy D. Lederfein | CC0
+Chopin - Grande Valse Brillante Op. 18 | Michael Tyznik | CC0
+Chopin - Minute Waltz Op. 64 No. 1 | Magnus Lewis-Smith | CC0
+Chopin - Nocturne Op. 27 No. 2 | Keith OHara | CC BY-SA 4.0
+Chopin - Nocturne Op. 9 No. 2 | Renato Biolcati Rinaldi | CC BY-SA 4.0
+Chopin - Prelude Op. 28 No. 15 Raindrop | Magnus Lewis-Smith | CC0
+Chopin - Prelude Op. 28 No. 4 | Magnus Lewis-Smith | CC0
+Chopin - Prelude Op. 28 No. 7 | Magnus Lewis-Smith | CC0
+Debussy - Arabesque No. 1 | Keith OHara | CC0
+Debussy - Arabesque No. 2 | Knute Snortum | CC BY-SA 4.0
+Diabelli - Duet Op. 149 No. 13 | Alberto Simões | CC BY-SA 4.0
+Diabelli - Duet Op. 149 No. 17 | Alberto Simões | CC BY-SA 4.0
+Diabelli - Duet Op. 149 No. 20 | Alberto Simões | CC BY-SA 4.0
+Diabelli - Duet Op. 149 No. 24 | Alberto Simões | CC BY-SA 4.0
+Diabelli - Duet Op. 149 No. 25 | Alberto Simões | CC BY-SA 4.0
+Diabelli - Duet Op. 149 No. 28 | Alberto Simões | CC BY-SA 4.0
+Diabelli - Duet Op. 149 No. 9 | Alberto Simões | CC BY-SA 4.0
+Diabelli - Duet Sonatina Op. 163 No. 1, bagian 1 | Alberto Simões | CC BY-SA 4.0
+Diabelli - Duet Sonatina Op. 163 No. 1, bagian 2 | Alberto Simões | CC BY-SA 4.0
+Diabelli - Duet Sonatina Op. 163 No. 1, bagian 4 | Alberto Simões | CC BY-SA 4.0
+Diabelli - Duet Sonatina Op. 163 No. 2, bagian 1 | Alberto Simões | CC BY-SA 4.0
+Diabelli - Duet Sonatina Op. 163 No. 2, bagian 3 | Alberto Simões | CC BY-SA 4.0
+Diabelli - Duet Sonatina Op. 163 No. 2, bagian 4 | Alberto Simões | CC BY-SA 4.0
+Joplin - Maple Leaf Rag | Chris Sawer | CC0
+Joplin - The Easy Winners | Tom Harke | CC0
+Joplin - The Entertainer | Chris Sawer | CC0
+Liszt - Consolation No. 3 | Ryan Prince | CC BY 4.0
+Mozart - Rondo Alla Turca | Rune Zedeler and Chris Sawer | CC0
+Mozart - Sonata K. 545, bagian 1 | Alejandro Sierra | CC BY-SA 4.0
+Mozart - Sonata K. 545, bagian 2 | Alejandro Sierra | CC BY-SA 4.0
+Satie - Gnossienne No. 1 | Knute Snortum | CC BY-SA 4.0
+Satie - Gnossienne No. 3 | Frédéric Duperray | CC BY-SA 4.0
+Satie - Gymnopedie No. 3 | Evin Robertson | CC0
+Schubert - Impromptu Op. 90 No. 2 | Ph. Raynaud | CC0
+Schubert - Impromptu Op. 90 No. 3 | Ph. Raynaud | CC0
+Schubert - Impromptu Op. 90 No. 4 | Ph. Raynaud | CC0
+Schumann - The Happy Farmer | Philippe Hézaine | CC BY-SA 4.0
+Schumann - The Wild Horseman | Philippe Hézaine | CC BY-SA 4.0
+Tchaikovsky - Morning Prayer | Rem Zolotykh | CC0
+Tchaikovsky - Old French Song | David McNamara | CC0

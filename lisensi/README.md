@@ -28,4 +28,6 @@ Semua dari [Mutopia Project](https://www.mutopiaproject.org/).
 
 MIDI kedua karya Diabelli dirender ulang supaya tiap tangan punya jalur sendiri.
 
+Paket 48 lagu untuk library juga dari Mutopia. Penyunting dan lisensi tiap lagu ada di [`public/paket/kredit.txt`](../public/paket/kredit.txt).
+
 Teks lisensi ada di folder ini. Font Schibsted Grotesk, Lora, dan Poppins dimuat dari Google Fonts.
